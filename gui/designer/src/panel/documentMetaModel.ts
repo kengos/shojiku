@@ -1,33 +1,26 @@
-// Pure form model for the document-metadata surface: it reads the display view
-// out of the materialized `document:` map (`Editor.read('document')`) and builds
-// the root-addressed named ops each control dispatches. Framework-free so the
+// Pure form model for the document-metadata surface: what its summary reads out of
+// the materialized `document:` map (`Editor.read('document')`), and the lists with
+// the root-addressed named ops their editor dispatches. Framework-free so the
 // extraction + op construction are exhaustively unit-testable; the component
-// stays thin over it.
+// stays thin over it. The keys of one value are rows of the key catalog
+// (`schema/KeyRows.tsx`).
 //
 // The two LISTS (`keywords`, `authors`) are written whole with `setStrings` —
 // the same op the `styleNames` list uses — because they are flat scalar lists
 // with no per-entry structure worth preserving; clearing the last entry removes
 // the key rather than leaving an empty sequence behind.
 
-import type { Op } from '@shojiku/designer-core';
+import type { Op, ReadFn } from '@shojiku/designer-core';
 import { record } from '../wire/record';
-import { plainTextOp } from './model';
 
-/** The scalar metadata keys. (No array beside it: each of the three has its
- * own widget and copy, so nothing iterates them.) */
-export type MetaTextKey = 'title' | 'description' | 'language';
-
-/** The list-valued metadata keys, in the order the surface shows them —
- * these two DO share one widget, so the surface iterates this. */
+/** The list-valued metadata keys, in the order the surface shows them. */
 export const META_LIST_KEYS = ['keywords', 'authors'] as const;
 export type MetaListKey = (typeof META_LIST_KEYS)[number];
 
-/** The document-metadata display view: bare wire strings (empty when unset)
- * and the two lists (empty when unset). */
+/** What the surface and its summary read of the metadata: the title as a bare wire
+ * string and the two lists, each empty when unset. */
 export interface DocumentMetaView {
   readonly title: string;
-  readonly description: string;
-  readonly language: string;
   readonly keywords: readonly string[];
   readonly authors: readonly string[];
 }
@@ -55,79 +48,21 @@ function displayList(value: unknown): string[] {
 }
 
 /** Read the metadata view from a materialized `document:` node. A missing key
- * or a garbage non-map value both read as all-empty — the surface shows blank
- * fields, and a first edit auto-creates `document:`. */
+ * or a value that is no map both read as all-empty. */
 export function readDocumentMetaView(raw: unknown): DocumentMetaView {
   const rec = record(raw);
   return {
     title: display(rec?.title),
-    description: display(rec?.description),
-    language: display(rec?.language),
     keywords: displayList(rec?.keywords),
     authors: displayList(rec?.authors),
   };
 }
 
-/** The template's own identity, which sits at the ROOT beside `document:`
- * rather than inside it: `name:` (the PDF title when `document.title` is
- * absent — the engine's only reader of it) and `version:` (informational; the
- * engine reads it nowhere). Display strings, `''` when unset. */
-export interface TemplateIdentityView {
-  readonly name: string;
-  readonly version: string;
-  /** The key is PRESENT but holds a shape no field can show (a map, a list, a
-   * bool) — distinct from absent, which also displays as `''`. The engine
-   * refuses such a document at parse, so the field must be able to clear it. */
-  readonly unreadable: Readonly<Record<IdentityKey, boolean>>;
-}
-
-/** The root keys the identity fields write. */
-export type IdentityKey = 'name' | 'version';
-
-/** A present value the display cannot show (`null` reads as absent, as the
- * engine's `Option` does). */
-function unreadableValue(value: unknown): boolean {
-  return (
-    value !== undefined && value !== null && typeof value !== 'string' && typeof value !== 'number'
-  );
-}
-
-/** Read the identity view through the editor's root reads. A number reads as
- * its decimal string — the document model has already parsed it, so an
- * authored `1.0` shows as `1` (an unchanged blur writes nothing back); anything
- * else — a map, a list, a bool — reads as `''` and is flagged `unreadable`. */
-export function readTemplateIdentity(read: (path: string) => unknown): TemplateIdentityView {
-  const name = read('name');
-  const version = read('version');
-  return {
-    name: display(name),
-    version: display(version),
-    unreadable: { name: unreadableValue(name), version: unreadableValue(version) },
-  };
-}
-
-/** The op for one identity edit, or `null` when the commit changes nothing (a
- * blur at the field's own value must not bump the revision) — except that an
- * EMPTY commit over an unreadable value removes the key, the one way to clear
- * a shape the field could not show. The value is always written as TEXT, so it
- * keeps exactly what was typed: a number would turn a typed `1.10` into `1.1`
- * and `1.0` into `1`, while the engine's `Version` takes a string as readily
- * as a number. Empty clears the key. */
-export function identityOp(
-  key: IdentityKey,
-  current: string,
-  raw: string,
-  unreadable = false,
-): Op | null {
-  return raw === current && !(unreadable && raw === '') ? null : plainTextOp(undefined, [key], raw);
-}
-
-/** The op for one scalar metadata edit (empty clears the key), or `null` when
- * the commit changes nothing — a field blurred at its own value must not put
- * an edit nobody made on the undo stack (`controller.apply` commits whatever
- * it is handed, a same-value write included). */
-export function metaTextOp(key: MetaTextKey, current: string, raw: string): Op | null {
-  return raw === current ? null : plainTextOp(undefined, ['document', key], raw);
+/** The template's own `name:`, which sits at the ROOT beside `document:` and is the
+ * PDF title when `document.title` is absent; `''` when unset, and for a value that is
+ * no text. */
+export function readTemplateName(read: ReadFn): string {
+  return display(read('name'));
 }
 
 /** The op for a whole metadata list: an empty selection clears the key,

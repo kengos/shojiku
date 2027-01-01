@@ -1,8 +1,8 @@
-// Which object of the document the rows show the keys of: one at a path, or one
-// the document itself holds, which no path names.
+// Which object of the document the rows show the keys of: one at a path, one the
+// document itself holds, which no path names, or the document itself.
 
 import { Editor } from '@shojiku/designer-core';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { keyRowList } from './keyRowList';
 import type { KeyTarget } from './keyTarget';
 
@@ -31,6 +31,23 @@ describe('the rows of an object the document itself holds', () => {
 
   it('has no rows where it is no map', () => {
     expect(values('page: A4\n', PAGE)).toBeUndefined();
+  });
+});
+
+describe('the rows of the document itself', () => {
+  const TEMPLATE: KeyTarget = { surface: { kind: 'shape', shape: 'Template' }, base: [] };
+
+  it('shows the keys at its root', () => {
+    expect(values('name: invoice\nversion: 2\n', TEMPLATE)).toMatchObject({
+      name: 'invoice',
+      version: 2,
+    });
+  });
+
+  it('reads no key that has an editor of its own, such as all the content', () => {
+    const read = vi.fn(() => undefined);
+    keyRowList((key) => key, read, undefined, { target: TEMPLATE });
+    expect(read.mock.calls.flat()).toEqual(['name', 'version']);
   });
 });
 

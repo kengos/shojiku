@@ -14,9 +14,10 @@ import type { EditorController } from '../editor/useEditor';
 import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
 import { BTN_SM, PANEL, SECTION_TITLE } from '../ui/chrome';
-import { boxTargetAt, takesBoxKey } from './boxTarget';
+import { boxTargetAt } from './boxTarget';
 import { EdgeFields } from './EdgeFields';
 import { FRAME_PADDING_RULES } from './edgeRules';
+import { takesKey } from './engineSupport';
 import { FrameLayoutSection } from './FrameLayoutSection';
 import { FrameStyleFields } from './FrameStyleFields';
 import type { Frame } from './frameModel';
@@ -67,7 +68,7 @@ export function FrameForm({
           capabilities={capabilities}
         />
       )}
-      {takesBoxKey(box, 'padding', capabilities) ? (
+      {takesKey(box, 'padding', capabilities) ? (
         <EdgeFields
           controller={controller}
           box={box}

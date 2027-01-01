@@ -12,7 +12,8 @@ import {
   itemTakesStyle,
   type StyleSurface,
 } from '@shojiku/designer-core';
-import { ITEM_BOX, takesBoxKey } from './boxTarget';
+import { ITEM_BOX } from './boxTarget';
+import { takesKey } from './engineSupport';
 import type { StyleSectionId } from './schema/styleSections';
 import type { Translate } from './styleLabels';
 
@@ -122,6 +123,6 @@ export function paddingOffered(type: string, capabilities: readonly string[] | u
   return (
     box !== undefined &&
     !ignoresPadding({ kind: 'itemStyle', type }) &&
-    takesBoxKey({ surface: ITEM_BOX, needs: box.needs }, 'padding', capabilities)
+    takesKey({ surface: ITEM_BOX, needs: box.needs }, 'padding', capabilities)
   );
 }

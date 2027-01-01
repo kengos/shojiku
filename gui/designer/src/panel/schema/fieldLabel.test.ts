@@ -31,6 +31,17 @@ describe('fieldLabel', () => {
     expect(label('en', 'height', 'Band')).toBe('Height');
     expect(label('en', 'gap', 'Body.flow')).toBe('Space between items');
     expect(label('en', 'orientation', 'PageSpec')).toBe('Orientation');
+    expect(['name', 'version'].map((key) => label('en', key, 'Template'))).toEqual([
+      'Template name',
+      'Template version',
+    ]);
+    expect(
+      ['title', 'description', 'language'].map((key) => label('en', key, 'DocumentMeta')),
+    ).toEqual(['Title', 'Description', 'Language']);
+    expect(['locale', 'currency'].map((key) => label('en', key, 'TemplateDefaults'))).toEqual([
+      'Locale',
+      'Currency',
+    ]);
     expect(
       ['minWidth', 'maxWidth', 'minHeight', 'maxHeight'].map((key) => label('en', key, 'OptBox')),
     ).toEqual(['Min width', 'Max width', 'Min height', 'Max height']);

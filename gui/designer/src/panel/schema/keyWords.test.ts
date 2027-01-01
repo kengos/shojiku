@@ -39,6 +39,13 @@ describe('helpOf', () => {
     });
   });
 
+  it('names another field by the label of its row', () => {
+    expect(helpOf(args, 'Template', 'name')).toEqual({
+      title: 'panel.section.helpLabel {"title":"name"}',
+      body: 'docMeta.nameHint {"title":"docMeta.docTitle"}',
+    });
+  });
+
   it('is nothing for the same key of another shape', () => {
     expect(helpOf(t, 'Binding', 'format')).toBeUndefined();
   });

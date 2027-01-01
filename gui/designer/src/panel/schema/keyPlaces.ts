@@ -1,8 +1,9 @@
 // Where the panel shows each key of an object: of an item, of a part of one, such as
-// its `box`, of a band, of the body or of the page. Each is in an editor made for it,
-// or a row of a section. The engine's catalog says which keys there are; what stands
-// where is a matter of editing comfort, so it is written here. A key in neither table,
-// such as one the engine has added since, is shown in 「その他の設定」.
+// its `box`, of a band, of the body, of the page, of the template or of its document
+// info or defaults. Each is in an editor made for it, or a row of a section. The
+// engine's catalog says which keys there are; what stands where is a matter of editing
+// comfort, so it is written here. A key in neither table, such as one the engine has
+// added since, is shown in 「その他の設定」.
 
 /** The keys an editor made for them edits, by the shape the keys are of. */
 const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
@@ -59,6 +60,9 @@ const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
   ['Body.flow', ['type', 'box', 'items']],
   ['Body.absolute', ['type', 'items']],
   ['PageSpec', ['size', 'margin']],
+  ['Template', ['document', 'page', 'defaults', 'styles', 'formats', 'sections']],
+  ['DocumentMeta', ['keywords', 'authors']],
+  ['TemplateDefaults', ['style', 'formats']],
 ]);
 
 /** The rows that stand in a section of the panel, by shape and section, in the
@@ -84,12 +88,15 @@ const SECTION_ROWS = new Map<string, Readonly<Record<string, readonly string[]>>
   ['Band', { band: ['repeat', 'height'] }],
   ['Body.flow', { flow: ['gap'] }],
   ['PageSpec', { paper: ['orientation'] }],
+  ['Template', { identity: ['name', 'version'] }],
+  ['DocumentMeta', { about: ['title', 'description'], language: ['language'] }],
+  ['TemplateDefaults', { locale: ['locale'], currency: ['currency'] }],
 ]);
 
 /** The rows whose control needs the full width, by `shape.key`: a select cuts the
- * words of the choice it shows, and a long label beside a field takes three
- * lines. By key, so that a row stays where it is in every language and with every
- * value. */
+ * words of the choice it shows, a long label beside a field takes three lines, and a
+ * name or a sentence is longer than the field beside its label. By key, so that a row
+ * stays where it is in every language and with every value. */
 const WIDE_ROWS: ReadonlySet<string> = new Set([
   'Item.qr_code.errorCorrection',
   'Item.table.emptyBehavior',
@@ -107,6 +114,10 @@ const WIDE_ROWS: ReadonlySet<string> = new Set([
   'Band.repeat',
   'Body.flow.gap',
   'PageSpec.orientation',
+  'Template.name',
+  'Template.version',
+  'DocumentMeta.title',
+  'DocumentMeta.description',
 ]);
 
 /** The keys of `shape` that an editor made for them edits. */

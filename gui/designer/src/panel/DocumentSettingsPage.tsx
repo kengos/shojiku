@@ -124,7 +124,7 @@ export function DocumentSettingsPage({
   const sections = SECTION_ORDER.filter((section) => {
     // The metadata section is ALWAYS listed: its template name and version
     // need no capability (every engine accepts both keys) — only its
-    // `document:` half is gated, and `DocSectionBody` gates it.
+    // `document:` half is gated, by the section itself.
     return section !== 'formats' || showDefaults || showRegistry;
   });
 

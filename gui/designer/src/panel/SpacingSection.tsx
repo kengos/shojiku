@@ -4,10 +4,11 @@
 
 import { useRef } from 'react';
 import { useI18n } from '../i18n/context';
-import { type BoxTarget, takesBoxKey } from './boxTarget';
+import type { BoxTarget } from './boxTarget';
 import { EdgeFields } from './EdgeFields';
 import { EDGE_KEYS, EDGE_SIDES, type EdgeView, readEdge } from './edgeModel';
 import { edgeRules, horizontalOnly } from './edgeRules';
+import { takesKey } from './engineSupport';
 import type { ItemPanelProps } from './itemPanelProps';
 import { NoEffectValues } from './NoEffectValues';
 import { noEffectKeys, noEffectSides } from './noEffectValues';
@@ -38,7 +39,7 @@ export function SpacingSection(props: Props) {
   const node = controller.read(path);
   const hOnly = horizontalOnly(view.type, placement);
   const padding = paddingOffered(view.type, capabilities);
-  const margin = takesBoxKey(box, 'margin', capabilities);
+  const margin = takesKey(box, 'margin', capabilities);
   const rules = {
     padding: edgeRules('padding', view.type, placement, capabilities),
     margin: edgeRules('margin', view.type, placement, capabilities),

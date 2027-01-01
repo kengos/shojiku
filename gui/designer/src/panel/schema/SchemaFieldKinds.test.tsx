@@ -413,6 +413,21 @@ describe('a text placeholder', () => {
     expect(doc()).toBe(src);
   });
 
+  it('shows no field for a line written as a YAML block, and leaves it as it is', () => {
+    const src = source('overflowText: |', '  and more');
+    render(<LiveHost source={src} fields={[overflowText]} context={{ unset: 'initial' }} />);
+    expect(
+      screen.getByText("This setting has a value that can't be shown or changed here."),
+    ).toBeTruthy();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    const clear = screen.getByRole('button', { name: "Clear Last line when rows don't fit" });
+    fireEvent.focus(clear);
+    fireEvent.blur(clear);
+    expect(doc()).toBe(src);
+    fireEvent.click(clear);
+    expect(doc()).toBe(source());
+  });
+
   it('shows no placeholder where the catalog states no initial', () => {
     render(
       <LiveHost

@@ -7,9 +7,10 @@ import type { RefObject } from 'react';
 import { useI18n } from '../i18n/context';
 import { BoxAxisGrid } from './BoxAxisGrid';
 import { BoxHint, PlacementSegment } from './boxFields';
-import { type BoxTarget, takesBox } from './boxTarget';
+import type { BoxTarget } from './boxTarget';
 import { EllipseAnchorField } from './EllipseAnchorField';
 import { anchorHidesCoords } from './ellipseAnchor';
+import { takesObject } from './engineSupport';
 import type { ItemPanelProps } from './itemPanelProps';
 import { BOX_AXES } from './itemView';
 import { NoEffectValues } from './NoEffectValues';
@@ -82,7 +83,7 @@ export function OwnPlacement(props: OwnPlacementProps) {
   const flat = placement.kind === 'plain';
   const resolved = resolvePlacement(geometry ?? null, controller.read, path, placement);
 
-  if (!takesBox(props.box, props.capabilities)) {
+  if (!takesObject(props.box, props.capabilities)) {
     return (
       <section ref={props.sectionRef}>
         {heading}

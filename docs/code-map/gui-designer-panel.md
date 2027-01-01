@@ -776,7 +776,8 @@ presence is not a text binding.
   address them (`BoxTarget`, a `KeyTarget`): `boxTarget(path, type)` with the `needs`
   of `itemKeyFacts`, so its keys ask for the capability of the `box` too;
   `boxTargetAt(read, path)` for an item whose type is in the document or a frame;
-  `regionTarget(path)`, the body's. `takesBox` / `takesBoxKey` ask the capabilities.
+  `regionTarget(path)`, the body's. `takesObject` / `takesKey` (`engineSupport.ts`) ask
+  the capabilities.
   `removeBoxKeyOp(box, ...keys)` removes a key; whether the emptied `box` goes too is
   designer-core's rule (`removeKey`, `keyOps.ts`), the same for every op.
 - `panel/noEffectValues.ts` (pure) + `panel/NoEffectValues.tsx` — the values of a
@@ -1226,7 +1227,10 @@ presence is not a text binding.
   that the fields follow.
 - `panel/engineSupport.ts` (pure) — `supports(capabilities, needs)`: whether
   the engine declares every capability in a list that designer-core's
-  `styleKeyNeeds` / `surfaceNeeds` / `keyNeeds` / `valueNeeds` read from the key catalog, and
+  `styleKeyNeeds` / `surfaceNeeds` / `keyNeeds` / `valueNeeds` read from the key catalog;
+  `takesObject(target, capabilities)` and `takesKey(target, key, capabilities)`: whether it
+  takes the object of a `KeyTarget` (a `box`), and a key in it, which needs what the
+  object needs too; and
   `offeredValues(capabilities, choice)`: the values of a named choice that the
   engine takes, which the pickers below are made from. A
   gate on one whole control still names its capability itself
@@ -2137,11 +2141,10 @@ conditional rules the next section owns).
   jumped-to section. Its parts:
   - `panel/DocSectionBody.tsx` — WHICH surface each section shows. Split
     from the page so the page owns navigation and this owns the
-    section→component map; a section's own capability gate lives here,
-    because the 表示形式 section has TWO gated halves and either alone is
-    still worth opening — and the document-properties section's
-    `document:` half is gated here too (`template.document.metadata`),
-    while the section itself is listed on every engine.
+    section→component map; the capability gates of the 表示形式 section live
+    here, because it has TWO gated halves and either alone is still worth
+    opening. The document properties and the locale and currency ask for their
+    own capabilities, and both are listed on every engine.
   - `panel/docSections.ts` — pure section vocabulary: `DocSection` (also
     the jump-target type `hooks/useDocViews.ts` speaks), `SECTION_ORDER`,
     `SECTION_TITLE_KEYS`, and `sectionSummaries` (one line per rail row,
@@ -2156,26 +2159,27 @@ conditional rules the next section owns).
     section leaves no row rather than a row opening onto nothing; the
     document-properties row is never gated off, since its name/version
     half needs no capability).
-  - `panel/documentMetaModel.ts` — the pure `document:` model
-    (`readDocumentMetaView` — a hostile node reads all-empty and a
-    non-scalar list entry is dropped rather than shown as uneditable
-    text; `metaTextOp`/`metaListOp` root-addressed, `setStrings` for the
-    two lists like `styleNames`; `replaceEntry`/`removeEntry`) plus the
-    template's root identity (`readTemplateIdentity` → `name`/`version`,
-    a number shown as its decimal string, a present map/list/bool flagged
-    `unreadable`; `identityOp` writes the ROOT key, always as TEXT so it
-    keeps what was typed — a number would turn `1.10` into `1.1` — and an
-    empty commit over an unreadable value removes the key). Both scalar
-    op builders return `null` for an unchanged commit, so a field
-    blurred at its own value puts nothing on the undo stack.
-  - `panel/DocumentMetaFields.tsx` — the section itself: the template
-    name and version first (every engine accepts both; the name is the
-    PDF title when Title is empty, so it sits right above it), then the
-    `document:` half — intro, title / description / keywords / authors /
-    language — rendered only under `template.document.metadata` (the
-    `metadata` prop). `language` is a ComboField over the
-    known locale tags because the engine charset-gates the tag and drops
-    anything else. Its list rows are `panel/StringListField.tsx` — one
+  - `panel/documentMetaModel.ts` — the pure `document:` model:
+    `readDocumentMetaView` (the title, for the rail's summary, and the two lists; a
+    hostile node reads all-empty and a non-scalar list entry is dropped rather than
+    shown as uneditable text), `metaListOp` (root-addressed, `setStrings` like
+    `styleNames`), `replaceEntry`/`removeEntry`, and `readTemplateName`, the root
+    `name:` for the summary.
+  - `panel/rootTargets.ts` (pure) — the `KeyTarget`s at the root of the document:
+    `TEMPLATE` (the template itself: `name`, `version`) and `rootMapTarget(key,
+    shape)` (`document`, `defaults`), with the capability of that key as its `needs`.
+  - `panel/DocumentMetaFields.tsx` — the section itself, as rows of the key
+    catalog (`schema/KeyRows.tsx`): the template name and version first (every
+    engine accepts both; the name is the PDF title when Title is empty, so it sits
+    above it) with "More template settings" for the keys the engine adds there,
+    then the `document:` half — intro, title / description, the keywords and
+    authors, language, "More settings". Without `template.document.metadata` the
+    intro and the lists are left out, and a row is there only for a key the file
+    sets; with a `document` that is no map (`isWritable`) nothing of that half is
+    shown. The language suggests the known locale tags because the engine
+    charset-gates the tag and drops anything else. The version is written as TEXT,
+    so it keeps what was typed (a number would turn `1.10` into `1.1`). The rows of
+    the two lists are `panel/StringListField.tsx` — one
     input per entry plus a TRAILING BLANK ROW that appends (no "add"
     button: a button would have to author the empty entry the engine
     drops), Enter→blur guarded on `isComposing`.
@@ -2266,7 +2270,7 @@ conditional rules the next section owns).
   `INHERITED_STYLE_FIELDS` (the `STYLE_FIELDS` the key catalog marks inherited), `CURRENCY_SUGGESTIONS`
   — the 25 codes every shipped locale pack carries display data for, pinned
   to the packs' `currency:` tables and shared with the data-item editor's
-  通貨 entry —, root-addressed `defaults.*` op builders).
+  通貨 entry —, `defaultStyleOp`, root-addressed).
 - The pure `styles:` registry model, split by what each half can be
   refused BY. Every op is keyed by a literal `keys` path
   (`['styles', name, …]`), safe for hostile names.
@@ -2293,12 +2297,15 @@ conditional rules the next section owns).
   item panel / defaults / registry (enum select, fontFamily datalist,
   free text; `seedMode` keeps the unset option + placeholder fallback).
 - `panel/DocumentDefaults.tsx` — the shell over the two unrelated halves
-  of `defaults:`: it gates each on the engine's capabilities and renders
-  the half its REQUIRED `section` prop names (the document-settings view
+  of `defaults:`: it renders the half its REQUIRED `section` prop names, the style
+  only with `template.defaults` (the document-settings view
   supplies the heading). A headed standalone stacked form for a host
   wanting both at once was removed — nothing ever rendered it.
   - `panel/DefaultsLocaleFields.tsx` — the document settings half:
-    locale/currency combos, each with a what-this-pick-DOES line whose
+    locale/currency as rows of the key catalog (`schema/KeyRows.tsx`), "More
+    settings" for the keys the engine adds to `defaults:`, and under each of the two
+    a what-this-pick-DOES line, left out where the engine lacks the key
+    (`takesKey`) or `defaults` is no map (`isWritable`), whose
     every value is the ENGINE's rendered sample, arriving as the `facts`
     prop (`hooks/useLocaleFacts`). Nothing here formats. Each line is
     gated on what IT needs: the locale line NAMES the default currency
@@ -2431,8 +2438,8 @@ one control per field. Key names are looked up only in the tables
 (`styleSections.ts`, `keyPlaces.ts`, `steps.ts`, `keyWords.ts`); nothing else in the directory
 branches on one. Mounted by the named-style form (`StyleForm`,
 draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
-`schema/KeyRows.tsx` every item and its `box`, a table's `row` and `header`, a band, the body and
-the page (live).
+`schema/KeyRows.tsx` every item and its `box`, a table's `row` and `header`, a band, the body,
+the page, the template, its `document` and its `defaults` (live).
 
 - `schema/fieldEdit.ts` — `FieldEdit` = `{ keys, value | undefined }`
   relative to the edited object (`undefined` removes), the one thing the
@@ -2487,7 +2494,8 @@ the page (live).
   and the colour swatch, else `input`); `wide` puts the control below the
   label at full width, for the data-key and format pickers and an image's fit (their
   open list is as wide as the input) and for a font; `keyPlaces.wideRow` does the
-  same by key. A widget is a CODEC between the wire value and what its control draws
+  same by key. `refs` holds the options of the pickers and, by `SuggestedRef`
+  (`font`, `locale`, `currency`, `language`), the names a text box suggests. A widget is a CODEC between the wire value and what its control draws
   (`Shown`, always a primitive). `decode` is the display a present value draws
   as (`null` = none); `encode` the wire value a display authors (`undefined` =
   the unset display, removes; `null` = refused). `words` is what a display is in the
@@ -2528,8 +2536,9 @@ the page (live).
   `textEntry`), of whose codec are the data-key and format pickers of
   `schema/pickerControls.tsx` (`widgetFor`
   takes the host's `refs` and gives a `ref` its picker where they carry that
-  kind, else text; a font is `schema/fontControl.tsx` in either case, a text box
-  below its label that suggests the names in `refs.font`), colour (`ColorValue`; decodes only what the chip's
+  kind, else text; a font, a locale, a currency and a language are
+  `schema/suggestControl.tsx` in either case, a text box that suggests the names in
+  `refs` of its kind, a font's below its label), colour (`ColorValue`; decodes only what the chip's
   `isHexColor` draws) and
   checkbox (`CheckInput`);
   `schema/numericControls.tsx` the `StepperInput` ones (length with the
@@ -2574,7 +2583,8 @@ the page (live).
   the alignment of its vertical lines. The host lays the rows out and applies the edits:
   `styleTab`, `tableFillRow`, `FrameStyleFields` and `TextMarkRows`.
 - `schema/keyPlaces.ts` (pure) — where the panel shows each key of an item, of a
-  part of one, such as its `box`, of a band, of the body or of the page: `ownEditorKeys(shape)`, the keys an editor made for them edits,
+  part of one, such as its `box`, of a band, of the body, of the page, of the template,
+  its document info or its defaults: `ownEditorKeys(shape)`, the keys an editor made for them edits,
   and `sectionKeys(shape)`, the rows of each section in order. A key is in one of
   the two at most (`keyPlaces.test.ts`, over the real catalog); one in neither is
   shown in 「その他の設定」. A key that becomes a row moves from the first table to
@@ -2582,16 +2592,20 @@ the page (live).
   whatever its kind, for long choices (a QR code's `errorCorrection`, a table's
   `emptyBehavior`, a grid's `breakBefore`, manuscript paper's `writingMode`,
   `kinsoku` and `markup`, a band's `repeat`, the page's `orientation`,
-  six style keys) or a long
-  label (the `gap` of the cards and of the body),
+  six style keys), a long
+  label (the `gap` of the cards and of the body) or a long text (the template's
+  `name` and `version`, the document's `title` and `description`),
   which `FieldRow` asks.
 - `schema/keyRowList.ts` (pure) — which rows one object that is no style has:
   `keyRowList(t, read, capabilities, choice)` → the `fields`, `values` and
   `context` `SchemaFields` draws, or `undefined` where the object is written as
-  something other than a map or `~`. `choice.target` =
+  something other than a map or `~`; `isWritable(read, target)` asks that alone, for
+  what a form shows beside the rows. `choice.target` =
   `{ surface, path, base }`, `base` the keys from the node down to the object
   (`['row']` under a table). The page has no `path`, since no path names the root:
-  its `base` is `['page']`, and the first edit makes the map. With `section`, the rows of that section; without
+  its `base` is `['page']`, and the first edit makes the map. The template itself has
+  no `path` and an empty `base`; of its keys those with an editor of their own are not
+  read (`sections` holds all the content). With `section`, the rows of that section; without
   it, those of the keys in neither table of `keyPlaces`. `notOffered` = the keys
   that do nothing where the object stands: a row only while set, to be seen and
   removed; so is a key while the engine lacks a capability it or the object
@@ -2608,7 +2622,8 @@ the page (live).
   the content tab: of an image (`fit`), a page number (`format`), a QR code
   (`errorCorrection`), manuscript paper (`markup`) and the cards (`gap`, in the
   data-source section). `RepeatSection`,
-  `CharGridSection`, `RubySection`, `BoxSection`, `BandForm`, `BodyForm` and `PageSetup` mount it
+  `CharGridSection`, `RubySection`, `BoxSection`, `BandForm`, `BodyForm`, `PageSetup`,
+  `DocumentMetaFields` and `DefaultsLocaleFields` (with the `refs` their rows suggest) mount it
   for their own sections; outside a
   `PanelSection` a section whose last row can go away hands over its own
   `fallbackFocus`. A table's sections go through `panel/SectionKeyRows.tsx`.
@@ -2755,8 +2770,9 @@ the page (live).
   closed text; a word a section has of its own is listed in the file), and
   `panel/TextMarkRows.test.tsx` the circle around a text.
   `fieldOffer.test.ts`, `keyPlaces.test.ts`, `keyWords.test.ts` and
-  `valueWords.test.ts` (pure);
-  `keyRowList.test.ts` (pure): an object at a path and one of the document itself;
+  `valueWords.test.ts` (pure); `widgets.test.ts` (pure): each kind of text is shown as
+  it is written, and not at all with a line break;
+  `keyRowList.test.ts` (pure): an object at a path, one of the document, and the document itself;
   `KeyRows.test.tsx`: a section's rows and the rest. Through `PropertyPanel`:
   `panel/keyRows.test.tsx` (a key `shade` added to every item type and to `row`
   and `header`: one row, one line, × back to the same bytes) and
@@ -2767,7 +2783,9 @@ the page (live).
   `panel/boxFields.test.tsx` (the fields of a `box` made by hand: the ranges, the last
   key of a rectangle's `box`, the capabilities),
   `panel/documentRows.test.tsx` (a band,
-  the body and the page, with a `shade` added to each) and `panel/tableRows.test.tsx` (a table's `cellPadding`, page settings, blanks,
+  the body and the page, with a `shade` added to each),
+  `panel/documentInfoRows.test.tsx` (the template, its document info and its defaults,
+  through `DocumentSettingsPage`) and `panel/tableRows.test.tsx` (a table's `cellPadding`, page settings, blanks,
   `visuallyHidden`, and the `row.minHeight` of fixed rows).
   `listedFields.test.ts` is the partition gate: per surface, owned ∩
   listed = ∅, owned ∪ listed = the catalog's keys, and the known keys of each

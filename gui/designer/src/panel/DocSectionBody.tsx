@@ -3,9 +3,9 @@
 // and this owns the section→component mapping; adding a section then touches
 // the vocabulary (`docSections`) and this file, never the page's layout.
 //
-// A section's own capability gate lives HERE rather than at the rail, because
-// the 表示形式 section has TWO gated halves and either one alone is still a
-// section worth opening. The rail's decision — whether to LIST the row at all
+// The capability gates of the 表示形式 section live HERE rather than at the rail,
+// because it has TWO gated halves and either one alone is still a section worth
+// opening. The rail's decision — whether to LIST the row at all
 // — is the page's, and reads the same two flags.
 
 import type { EditorController } from '../editor/useEditor';
@@ -17,7 +17,6 @@ import { DocumentDefaults } from './DocumentDefaults';
 import { DocumentMetaFields } from './DocumentMetaFields';
 import type { DocSection } from './docSections';
 import { FormatsManager } from './FormatsManager';
-import { hasCapability } from './itemPanelProps';
 import { PageSetup } from './PageSetup';
 import { StylesManager } from './StylesManager';
 
@@ -47,12 +46,7 @@ export function DocSectionBody(props: DocSectionBodyProps) {
     case 'page':
       return <PageSetup controller={controller} titled={false} capabilities={capabilities} />;
     case 'metadata':
-      return (
-        <DocumentMetaFields
-          controller={controller}
-          metadata={hasCapability(capabilities, 'template.document.metadata')}
-        />
-      );
+      return <DocumentMetaFields controller={controller} capabilities={capabilities} />;
     case 'defaults':
       return (
         <DocumentDefaults

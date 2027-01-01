@@ -3,7 +3,7 @@
 // what is said beside them (`keyWords.ts`). `KeyRows` draws them; a closed section
 // asks them whether each can show its value.
 
-import { type ReadFn, surfaceFields, surfaceShape } from '@shojiku/designer-core';
+import { type ReadFn, surfaceFields, surfaceKeys, surfaceShape } from '@shojiku/designer-core';
 import { record } from '../../wire/record';
 import type { Translate } from '../styleLabels';
 import { COMPOSITES } from './composites';
@@ -32,15 +32,31 @@ export interface KeyRowList {
   readonly context: SchemaContext;
 }
 
+/** The keys of the document itself that have no editor of their own: `sections` alone
+ * holds all the content. */
+function documentValues(read: ReadFn, { surface }: KeyTarget): FieldValues {
+  const edited = ownEditorKeys(surfaceShape(surface));
+  const keys = surfaceKeys(surface).filter((key) => !edited.includes(key));
+  return Object.fromEntries(keys.map((key) => [key, read(key)]));
+}
+
 /** The keys of the object, or `undefined` where nothing can be written into it. The
  * node at a `path` has to be there, since an op names it. */
-function targetValues(read: ReadFn, { path, base }: KeyTarget): FieldValues | undefined {
-  if (path === undefined) {
-    const [top] = base;
-    return partValues({ [top]: read(top) }, base);
+function targetValues(read: ReadFn, target: KeyTarget): FieldValues | undefined {
+  const { path, base } = target;
+  if (path !== undefined) {
+    const node = record(read(path));
+    return node && partValues(node, base);
   }
-  const node = record(read(path));
-  return node && partValues(node, base);
+  // No path names the document itself.
+  const [top] = base;
+  return top === undefined ? documentValues(read, target) : partValues({ [top]: read(top) }, base);
+}
+
+/** Whether the object can be written into. Without it there are no rows, and a form
+ * leaves out what it shows beside them too. */
+export function isWritable(read: ReadFn, target: KeyTarget): boolean {
+  return targetValues(read, target) !== undefined;
 }
 
 /** The rows, or `undefined` where the object is written as something other than a

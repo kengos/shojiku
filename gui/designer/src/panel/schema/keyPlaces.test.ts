@@ -1,6 +1,7 @@
 // Every key the engine lists on an item, on its box, on a table's row or header, on a
-// band, on the body or on the page is shown in exactly one place: an editor made for
-// it, a row of a section, or the further settings, which take what the first two leave.
+// band, on the body, on the page, on the template or on its document info or defaults
+// is shown in exactly one place: an editor made for it, a row of a section, or the
+// further settings, which take what the first two leave.
 
 import { itemTypes, surfaceKeys } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
@@ -89,6 +90,9 @@ const KNOWN: Readonly<Record<string, readonly string[]>> = {
   'Body.flow': ['box', 'gap', 'items', 'type'],
   'Body.absolute': ['items', 'type'],
   PageSpec: ['margin', 'orientation', 'size'],
+  Template: ['defaults', 'document', 'formats', 'name', 'page', 'sections', 'styles', 'version'],
+  TemplateDefaults: ['currency', 'formats', 'locale', 'style'],
+  DocumentMeta: ['authors', 'description', 'keywords', 'language', 'title'],
 };
 
 /** What every item panel edits outside these tables. */
@@ -123,7 +127,7 @@ describe('where each key is shown', () => {
   });
 });
 
-it('gives a row of long choices or a long label the full width, by its shape and key', () => {
+it('gives a row of long choices, a long label or a long text the full width, by its shape and key', () => {
   expect(wideRow('Item.qr_code', 'errorCorrection')).toBe(true);
   expect(wideRow('Item.table', 'emptyBehavior')).toBe(true);
   expect(wideRow('Item.repeat', 'breakBefore')).toBe(true);
@@ -134,6 +138,11 @@ it('gives a row of long choices or a long label the full width, by its shape and
   expect(wideRow('Band', 'repeat')).toBe(true);
   expect(wideRow('Body.flow', 'gap')).toBe(true);
   expect(wideRow('PageSpec', 'orientation')).toBe(true);
+  expect(wideRow('Template', 'name')).toBe(true);
+  expect(wideRow('Template', 'version')).toBe(true);
+  expect(wideRow('DocumentMeta', 'title')).toBe(true);
+  expect(wideRow('DocumentMeta', 'description')).toBe(true);
+  expect(wideRow('DocumentMeta', 'language')).toBe(false);
   expect(wideRow('Band', 'height')).toBe(false);
   expect(wideRow('Item.qr_code', 'shade')).toBe(false);
   expect(wideRow('Style', 'textOverflow')).toBe(true);

@@ -4,12 +4,11 @@
 // so a key the engine adds gets a control without a GUI table naming it.
 
 import { type CatalogNode, defNode, isRequired, type ObjectNode, refName } from './defs';
-import { choiceValues } from './enumValues';
+import { enumSpec } from './enumValues';
 import {
   boundsOf,
   type CatalogField,
   type FieldSpec,
-  isString,
   nonNullType,
   OPAQUE,
   scalarSpec,
@@ -100,7 +99,19 @@ function refSpec(
   return spec.kind === 'enum' ? { choice: name, ...spec } : spec;
 }
 
-/** `anyOf: [X, null]` is a nullable X; any other `anyOf` is opaque. */
+/** Whether a value of any of `arms` is a number or any text: an input can show
+ * both, and what it writes is a text. */
+function isNumberOrText(
+  arms: readonly CatalogNode[],
+  composites: CompositeNames,
+  depth: number,
+): boolean {
+  const kinds = arms.map((arm) => specAt(arm, composites, depth).kind);
+  return kinds.sort().join() === 'number,text';
+}
+
+/** `anyOf: [X, null]` is a nullable X, and `anyOf: [number, string]` a text; any
+ * other `anyOf` is opaque. */
 function nullableSpec(
   node: CatalogNode,
   anyOf: readonly CatalogNode[],
@@ -109,16 +120,10 @@ function nullableSpec(
 ): FieldSpec {
   const arms = anyOf.filter((arm) => arm.type !== 'null');
   if (arms.length !== 1) {
-    return OPAQUE;
+    return isNumberOrText(arms, composites, depth + 1) ? { kind: 'text' } : OPAQUE;
   }
   const { anyOf: _, ...own } = node;
   return specAt({ ...arms[0], ...own }, composites, depth + 1);
-}
-
-/** The select for a node whose values are all strings. */
-function enumSpec(node: CatalogNode): FieldSpec | undefined {
-  const values = choiceValues(node);
-  return isEnum(values) ? { kind: 'enum', values } : undefined;
 }
 
 /** A `oneOf` of strings only is an enum; `oneOf [scalar, per-side map]` is
@@ -175,9 +180,4 @@ function mapSpec(
     kind: 'map',
     entry: objectFields(object, Object.keys(properties), composites, depth + 1),
   };
-}
-
-/** A non-empty list of strings: the values of a select. */
-function isEnum(values: readonly unknown[]): values is readonly string[] {
-  return values.length > 0 && values.every(isString);
 }

@@ -6,14 +6,13 @@ import type { CatalogSurface, StyleSurface } from '@shojiku/designer-core';
 
 /** The object: `base` are the keys from the node at `path` down to
  * it (`['row']` under a table), none for that node itself. An object of the
- * document itself (`['page']`) has no `path`, since no path names the root: its
- * keys start there, and an edit makes the maps on the way. */
-export type KeyTarget = {
+ * document itself (`['page']`), or the document, has no `path`, since no path names
+ * the root: its keys start there, and an edit makes the maps on the way. */
+export interface KeyTarget {
   readonly surface: Exclude<CatalogSurface, StyleSurface>;
   /** The capabilities an engine must have to take the object there; each of its keys
    * needs them too. */
   readonly needs?: readonly string[];
-} & (
-  | { readonly path: string; readonly base: readonly string[] }
-  | { readonly path?: undefined; readonly base: readonly [string, ...string[]] }
-);
+  readonly path?: string;
+  readonly base: readonly string[];
+}

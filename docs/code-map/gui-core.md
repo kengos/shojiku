@@ -257,8 +257,8 @@ files and `e2e/` excluded, with NO waiver list.
     however the shape is written (one `enum`, a `const` per value, or a mix);
     empty for a shape that names no values and for an unknown name. Every
     designer control that offers an engine choice reads its list here.
-    `choiceValues(node)` is the one reading of those forms; `fieldSpec` uses
-    it too, and reads a node as `enum` only when every value is a string.
+    `enumSpec(node)` reads the same forms for `fieldSpec`: `enum`, only when every
+    value is a string.
   - `style.ts` — the style fact reads: `styleKeys`, `styleKeyFacts`
     (initial value, inheritance, bounds), `itemStyleKeys` / `spanStyleKeys`
     (the style keys a surface takes), `itemTakesStyle(type, key)`.
@@ -333,7 +333,7 @@ files and `e2e/` excluded, with NO waiver list.
     registry `Map` is the one table), `map` from an object whose
     `additionalProperties` entry is an object with listed keys (its `entry`
     = those keys' `CatalogField`s). `anyOf [X, null]` / `type [T, null]`
-    read as X / T; a `$ref`'s own keywords (bounds, markers) lay over its
+    read as X / T, and `anyOf [number, string]` (`Version`) as `text`; a `$ref`'s own keywords (bounds, markers) lay over its
     target. `MAX_SPEC_DEPTH` ends the catalog's
     recursive shapes (a data definition's `properties` map) as `opaque`; an
     empty enum is `opaque` too, and an `integer` reads as `number`. An `enum`

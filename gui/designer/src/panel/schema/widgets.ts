@@ -7,17 +7,29 @@
 
 import type { CatalogField, FieldSpec } from '@shojiku/designer-core';
 import { COMPOSITES } from './composites';
-import { FONT } from './fontControl';
 import { MEASURE, PERCENT } from './numericControls';
 import { DATA_KEY, FORMAT } from './pickerControls';
 import { BOOLEAN, COLOR, ENUM, TEXT } from './scalarControls';
-import type { RefOptions, Widget } from './widgetTypes';
+import { FONT, SUGGEST } from './suggestControl';
+import type { RefOptions, SuggestedRef, Widget } from './widgetTypes';
 
-/** The control for a name defined elsewhere: a font's own, the picker of its kind
- * where the host offers one, else plain text. */
+/** The control of each kind of name that a text box suggests. */
+const SUGGESTED: Readonly<Record<SuggestedRef, Widget>> = {
+  font: FONT,
+  locale: SUGGEST,
+  currency: SUGGEST,
+  language: SUGGEST,
+};
+
+function isSuggested(ref: string): ref is SuggestedRef {
+  return Object.hasOwn(SUGGESTED, ref);
+}
+
+/** The control for a name defined elsewhere: a text box that suggests names, the
+ * picker of its kind where the host offers one, else plain text. */
 function refWidget(ref: string, refs: RefOptions): Widget {
-  if (ref === 'font') {
-    return FONT;
+  if (isSuggested(ref)) {
+    return SUGGESTED[ref];
   }
   if (ref === 'dataKey' && refs.dataKey !== undefined) {
     return DATA_KEY;

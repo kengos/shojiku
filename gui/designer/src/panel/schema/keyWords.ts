@@ -37,9 +37,18 @@ export function noteOf(t: Translate, shape: string, key: string): string | undef
   return id === undefined ? undefined : t(id);
 }
 
-/** What the `?` of a row says, by `shape.key`: the string of its text, and of its
- * title where that is more than the row's own label. */
-const HELP: ReadonlyMap<string, { readonly title?: string; readonly body: string }> = new Map([
+/** The strings of the `?` of a row. */
+interface HelpStrings {
+  /** Its title, where that is more than the row's own label. */
+  readonly title?: string;
+  readonly body: string;
+  /** The string of the word that `body` takes as `title`: another field's label, so
+   * that the text names the field as its row does. */
+  readonly names?: string;
+}
+
+/** What the `?` of a row says, by `shape.key`. */
+const HELP = new Map<string, HelpStrings>([
   ['Style.borderRadius', { title: 'help.borderRadius.title', body: 'border.radiusHint' }],
   [
     'Item.qr_code.errorCorrection',
@@ -53,6 +62,11 @@ const HELP: ReadonlyMap<string, { readonly title?: string; readonly body: string
   ['Item.repeat.breakBefore', { body: 'panel.repeat.breakBeforeHint' }],
   ['Item.repeat.cutMarks', { body: 'panel.repeat.cutMarksHint' }],
   ['Band.height', { body: 'panel.band.heightHint' }],
+  ['Template.name', { body: 'docMeta.nameHint', names: 'docMeta.docTitle' }],
+  ['Template.version', { body: 'docMeta.versionHint' }],
+  ['DocumentMeta.title', { body: 'docMeta.titleHint' }],
+  ['TemplateDefaults.locale', { body: 'defaults.localeHint' }],
+  ['DocumentMeta.language', { body: 'docMeta.languageHint' }],
 ]);
 
 /** The `?` of the row of `key` of `shape`; `undefined` for a row without one. */
@@ -66,7 +80,8 @@ export function helpOf(t: Translate, shape: string, key: string): RowHelp | unde
     help.title === undefined
       ? t('panel.section.helpLabel', { title: fieldLabel(t, shape, key) })
       : t(help.title);
-  return { title, body: t(help.body) };
+  const body = help.names === undefined ? t(help.body) : t(help.body, { title: t(help.names) });
+  return { title, body };
 }
 
 /** Where the words of a choice are, by `shape.key`, for one that is no choice of

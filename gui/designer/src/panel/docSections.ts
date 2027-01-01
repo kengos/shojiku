@@ -4,7 +4,7 @@
 
 import type { EditorController } from '../editor/useEditor';
 import { readDefaultsView } from './defaultsModel';
-import { readDocumentMetaView, readTemplateIdentity } from './documentMetaModel';
+import { readDocumentMetaView, readTemplateName } from './documentMetaModel';
 import { engineDefault } from './engineDefaults';
 import { formatSectionSummary } from './formatSummary';
 import { readPageView, sizeLabel } from './pageSetupModel';
@@ -62,7 +62,6 @@ export function sectionSummaries(
     // nothing set here — each TRIMMED, because the engine trims both and
     // treats a blank result as absent. (A title the engine REJECTS falls to
     // its default instead; this line does not model that.)
-    metadata:
-      meta.title.trim() || readTemplateIdentity(controller.read).name.trim() || t('docMeta.unset'),
+    metadata: meta.title.trim() || readTemplateName(controller.read).trim() || t('docMeta.unset'),
   };
 }

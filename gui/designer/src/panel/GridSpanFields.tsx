@@ -11,8 +11,9 @@ import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { SECTION_TITLE } from '../ui/chrome';
 import { readRecord } from '../wire/record';
-import { type BoxTarget, boxTargetAt, removeBoxKeyOp, takesBoxKey } from './boxTarget';
+import { type BoxTarget, boxTargetAt, removeBoxKeyOp } from './boxTarget';
 import { shapeDefault } from './engineDefaults';
+import { takesKey } from './engineSupport';
 import { boxOf, isFlexItem } from './flexParticipants';
 import { display } from './itemView';
 import type { ContainerLayout } from './layoutModel';
@@ -112,7 +113,7 @@ export function GridSpanSection({
   }
   const own = boxOf(node);
   const box = boxTargetAt(controller.read, path);
-  const taken = SPAN_KEYS.filter((key) => takesBoxKey(box, key, capabilities));
+  const taken = SPAN_KEYS.filter((key) => takesKey(box, key, capabilities));
   const untaken = noEffectKeys(
     t,
     controller.read,

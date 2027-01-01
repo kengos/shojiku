@@ -1,8 +1,8 @@
 // The document-defaults surface: it edits the template's `defaults:` map, which
 // is two unrelated things — the cascade root style (`DefaultsStyleFields`) and
 // the locale / currency document settings (`DefaultsLocaleFields`). This module
-// is the shell that gates them on the engine's capabilities and renders
-// whichever half its host asked for.
+// is the shell that renders whichever half its host asked for, the style only on an
+// engine that takes one; the rows of the other half ask for each key's own.
 //
 // `section` is REQUIRED: the document-settings view opens one half at a time
 // and supplies the heading itself, which is the only way this surface is
@@ -34,8 +34,7 @@ export interface DocumentDefaultsProps {
 }
 
 /** A capability-gated feature is shown when the host did not gate at all, or the
- * key is present (never version-sniff). A half whose capability is gated off
- * renders nothing. */
+ * key is present (never version-sniff). */
 export function DocumentDefaults({
   controller,
   fontFamilies = [],
@@ -45,11 +44,13 @@ export function DocumentDefaults({
   section,
 }: DocumentDefaultsProps) {
   if (section === 'locale') {
-    return hasCapability(capabilities, 'template.defaults.document') ? (
-      <div>
-        <DefaultsLocaleFields controller={controller} facts={localeFacts} />
-      </div>
-    ) : null;
+    return (
+      <DefaultsLocaleFields
+        controller={controller}
+        capabilities={capabilities}
+        facts={localeFacts}
+      />
+    );
   }
   return hasCapability(capabilities, 'template.defaults') ? (
     <DefaultsStyleSection
