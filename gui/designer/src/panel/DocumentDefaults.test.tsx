@@ -119,6 +119,24 @@ describe('DocumentDefaults', () => {
     expect(screen.getByLabelText('Line height')).toBeTruthy();
   });
 
+  it('takes the focus itself once × removed the last value an older engine leaves', () => {
+    render(
+      <Harness
+        source={`defaults:\n  locale: ja-JP\n  currency: JPY\n${BASE}`}
+        capabilities={[]}
+        section="locale"
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Locale' }));
+    const last = screen.getByRole('button', { name: 'Clear Currency' });
+    expect(document.activeElement).toBe(last);
+    const section = last.closest('[tabindex="-1"]');
+    fireEvent.click(last);
+    expect(doc()).toBe(BASE);
+    expect(section).not.toBeNull();
+    expect(document.activeElement).toBe(section);
+  });
+
   it('renders nothing when the engine has neither defaults capability', () => {
     // A newer Designer over a much older engine: both halves gate off, and the
     // surface contributes no control at all rather than an empty frame.
