@@ -342,6 +342,21 @@ describe('the ? of a section', () => {
 });
 
 describe('what a row shows while its key is not set', () => {
+  it.each(PLACES)(
+    '%s writes the value it has anyway, and undo brings back what × removed',
+    (place) => {
+      const table = 'fontWeight: bold';
+      const root = open(place, { table, ...EMPTY[place] });
+      expect(chosen(select(root, 'Weight'))).toBe('Bold (not set)');
+      pick(select(root, 'Weight'), 'bold');
+      expect(doc()).toBe(source({ table, ...at(place, 'fontWeight: bold') }));
+      press('Clear Weight', root);
+      expect(doc()).toBe(source({ table, ...EMPTY[place] }));
+      press('undo');
+      expect(doc()).toBe(source({ table, ...at(place, 'fontWeight: bold') }));
+    },
+  );
+
   it('is what the place comes to, and the source line opens where that is from', () => {
     const onNavigateDefaults = vi.fn();
     draw(
@@ -448,6 +463,18 @@ describe('an engine without some of the keys', () => {
     expect(doc()).toBe(source({ rule: '' }));
   });
 
+  it.each(PLACES)(
+    'has no row in %s for a key that is not set and that it does not list',
+    (place) => {
+      const capabilities = ['table.style', 'table.row.conditionalStyles', 'style.opacity'];
+      const root = open(place, EMPTY[place], { capabilities });
+      expect(labels(root)).toContain('Opacity');
+      for (const label of ['Weight', 'Style', 'Background']) {
+        expect(labels(root)).not.toContain(label);
+      }
+    },
+  );
+
   const OLD = { capabilities: [] };
 
   it('has no section for a style of a table’s rows it does not take', () => {
@@ -518,6 +545,8 @@ describe('an engine without some of the keys', () => {
   it('offers nothing in a rule that writes a style it does not take', () => {
     draw({ rule: 'fontWeight: bold' }, { capabilities: ['table.row.conditionalStyles'] });
     const root = goTo('rule');
+    expect(root.textContent).toContain('Field to check');
+    expect(root.textContent).toContain('When the value is');
     expect(labels(root)).toEqual(['Weight']);
     expect(
       within(root).queryByRole('button', { name: 'Red background, dark red text' }),

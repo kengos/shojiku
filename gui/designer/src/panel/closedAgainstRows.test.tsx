@@ -450,25 +450,27 @@ describe('a section of the decoration tab', () => {
     return { wrong, tried };
   }
 
+  /** The keys the picture of the border has on some engines, and the fill of a table,
+   * which is a row of another section. */
+  const elsewhere = (type: string, key: string) =>
+    key.startsWith('border')
+      ? key !== 'borderRadius'
+      : type === 'table' && key === 'backgroundColor';
+
   const CASES = TYPES.flatMap((type) => Object.keys(ENGINES).map((engine) => [type, engine]));
   // A case per key: all of them in one take seconds.
   describe.each(CASES)('of a %s on an engine with %s', (type, engine) => {
     const keys = keysOf(surface(type));
     it.each(keys.map((one) => [one.field.key, one] as const))(
       'says each %s as its row does',
-      (_key, one) => {
-        expect(compare(engine, type, [one], wordsOf(type)).wrong).toEqual([]);
+      (key, one) => {
+        const { wrong, tried } = compare(engine, type, [one], wordsOf(type));
+        expect(wrong).toEqual([]);
+        if (!elsewhere(type, key)) {
+          expect(tried).toBeGreaterThanOrEqual(VALUES.length);
+        }
       },
     );
-
-    it('has rows for the values tried', () => {
-      const drawn = keys.filter(({ field: { key } }) =>
-        tab(type, { [key]: [1] }, ENGINES[engine](keys[0].field)).sections.some(({ fields }) =>
-          fields.some((one) => one.key === key),
-        ),
-      );
-      expect(drawn.length).toBeGreaterThan(keys.length / 2);
-    });
   });
 
   describe.each(CASES.filter(([, engine]) => ['every key', 'no key'].includes(engine)))(

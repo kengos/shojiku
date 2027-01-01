@@ -297,7 +297,7 @@ describe('decoration-tab summaries', () => {
     );
   });
 
-  it('band: an explicit regular weight is reported, and a value with no row control as its row does', () => {
+  it('band: an explicit regular weight is reported, and a value that cannot be shown by its name and why', () => {
     expect(band({ row: { style: { fontWeight: 'normal' } } })).toBe('Regular');
     expect(band({ row: { style: { fontSize: '-5' } } })).toBe("Font size (can't be shown here)");
   });
