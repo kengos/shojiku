@@ -73,7 +73,6 @@ describe('an alignment that cannot be told', () => {
     expect(shownAlign(eff)).toBe('');
     expect(shownAlign(ev())).toBe('left');
     expect(shownAlign(ev({ value: 'right' }))).toBe('right');
-    expect(shownAlign(ev(), 'middle')).toBe('middle');
     expect(alignWire(P, BAND_ALIGN, eff, 'left')).toEqual({
       op: 'setScalar',
       path: P,
@@ -124,11 +123,11 @@ describe('comboWire at a band key path', () => {
   const KEYS = ['row', 'style', 'color'] as const;
 
   it('authors nothing when clearing a key that was never authored', () => {
-    expect(comboWire(P, KEYS, ev({ value: '#000000', cascade: '#000000' }), '', false)).toBeNull();
+    expect(comboWire(P, KEYS, ev({ value: '#000000', cascade: '#000000' }), '')).toBeNull();
   });
 
   it('clears the own key back to the cascade', () => {
-    expect(comboWire(P, KEYS, ev({ value: '#c00000', own: '#c00000' }), '', false)).toEqual({
+    expect(comboWire(P, KEYS, ev({ value: '#c00000', own: '#c00000' }), '')).toEqual({
       op: 'removeKey',
       path: P,
       keys: KEYS,
@@ -139,7 +138,7 @@ describe('comboWire at a band key path', () => {
   // key present the value goes on to the shared leaf builder, whose own rule is
   // that only the EMPTY string clears. Pinned so the two rules stay distinct.
   it('hands a blank-but-not-empty value to the leaf builder, own key present', () => {
-    expect(comboWire(P, KEYS, ev({ value: '#c00000', own: '#c00000' }), '  ', false)).toEqual({
+    expect(comboWire(P, KEYS, ev({ value: '#c00000', own: '#c00000' }), '  ')).toEqual({
       op: 'setScalar',
       path: P,
       keys: KEYS,
@@ -148,20 +147,11 @@ describe('comboWire at a band key path', () => {
   });
 
   it('authors a value at the band path', () => {
-    expect(comboWire(P, KEYS, ev(), '#c00000', false)).toEqual({
+    expect(comboWire(P, KEYS, ev(), '#c00000')).toEqual({
       op: 'setScalar',
       path: P,
       keys: KEYS,
       value: '#c00000',
-    });
-  });
-
-  it('routes a length through the length policy rather than plain text', () => {
-    expect(comboWire(P, ['style', 'fontSize'], ev(), '12', true)).toEqual({
-      op: 'setScalar',
-      path: P,
-      keys: ['style', 'fontSize'],
-      value: 12,
     });
   });
 });

@@ -162,7 +162,7 @@ export function alignOp(path: string, eff: EffectiveValue, value: string): Op | 
 
 /** Set `fontFamily`; `''` clears the own key (back to the cascade). */
 export function fontFamilyOp(path: string, eff: EffectiveValue, raw: string): Op | null {
-  return comboWire(path, styleKeys('fontFamily'), eff, raw, false);
+  return comboWire(path, styleKeys('fontFamily'), eff, raw);
 }
 
 /** The font size in the engine's key catalog. */
@@ -197,7 +197,7 @@ export function colorOp(
   eff: EffectiveValue,
   value: string,
 ): Op | null {
-  return comboWire(path, styleKeys(key), eff, value, false);
+  return comboWire(path, styleKeys(key), eff, value);
 }
 
 /** A style key's options as the engine spells them — for the test that

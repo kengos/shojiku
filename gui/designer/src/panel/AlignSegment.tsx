@@ -17,19 +17,15 @@ const ICONS: Readonly<Record<string, ReactNode>> = {
 
 export function AlignSegment({
   value,
-  describedBy,
   onChange,
 }: {
   readonly value: string;
-  /** The id of the line that describes the control, where there is one. */
-  readonly describedBy?: string;
   readonly onChange: (value: string) => void;
 }) {
   const { t } = useI18n();
   return (
     <Segmented
       ariaLabel={t('panel.field.textAlign')}
-      describedBy={describedBy}
       value={value}
       options={enumValues('TextAlign').map((option) => ({
         value: option,

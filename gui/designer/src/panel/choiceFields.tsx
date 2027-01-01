@@ -18,8 +18,6 @@ import { Field } from './fields';
 
 export interface ComboFieldProps {
   readonly label: string;
-  /** The id of the element that describes the input, such as a field's note. */
-  readonly describedBy?: string;
   readonly value: string;
   /** Shown while the input is empty. */
   readonly placeholder?: string;
@@ -33,7 +31,6 @@ export interface ComboFieldProps {
  * suggestions, free entry allowed; a typo surfaces as a live diagnostic). */
 export function ComboField({
   label,
-  describedBy,
   value,
   placeholder,
   options,
@@ -44,7 +41,6 @@ export function ComboField({
     <Field label={label}>
       <input
         key={value}
-        aria-describedby={describedBy}
         type="text"
         className={INPUT}
         defaultValue={value}
