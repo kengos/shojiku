@@ -20,30 +20,45 @@ function unshownText({ t }: SummaryI18n, rows: readonly Placed[]): string | unde
     : t(said.size === 1 ? first : 'panel.schema.readOnly.value');
 }
 
+const setRowsOf = (rows: readonly (KeyRowList | undefined)[]) =>
+  rows.flatMap((list) =>
+    list === undefined
+      ? []
+      : setRows(list.fields, list.values, list.context).map((row) => ({ row, list })),
+  );
+
+/** What is said of `rows`: the `parts` that have words, then each row with a value
+ * that none of them names, in the row's own words. */
+export function saidParts(
+  i18n: SummaryI18n,
+  rows: readonly (KeyRowList | undefined)[],
+  parts: readonly SummaryPart[],
+): readonly SummaryPart[] {
+  const worded = parts.filter(({ words }) => words !== '');
+  const said = new Set(worded.map(({ key }) => key));
+  const rest = setRowsOf(rows).filter(({ row }) => !said.has(row.field.key));
+  return [
+    ...worded,
+    ...rest.map(({ row, list }) => ({
+      key: row.field.key,
+      words: settingWord(i18n.t, list.context, row.field, row.value),
+    })),
+  ];
+}
+
 /** `rows`: what the section draws, `undefined` for an object that has no rows. It
- * says that a value cannot be shown where a row does; else `parts`, then each row with
- * a value that no part with words names; `empty` where that is nothing. */
+ * says that a value cannot be shown where a row does; else what is said of the rows
+ * (`saidParts`); `empty` where that is nothing. */
 export function closedSummary(
   i18n: SummaryI18n,
   rows: readonly (KeyRowList | undefined)[],
   parts: readonly SummaryPart[] = [],
   empty = i18n.t('panel.tableSection.band.unset'),
 ): string {
-  const set = rows.flatMap((list) =>
-    list === undefined
-      ? []
-      : setRows(list.fields, list.values, list.context).map((row) => ({ row, list })),
-  );
   const unshown = unshownText(
     i18n,
-    set.map(({ row }) => row),
+    setRowsOf(rows).map(({ row }) => row),
   );
-  if (unshown !== undefined) {
-    return unshown;
-  }
-  const said = new Set(parts.filter(({ words }) => words !== '').map(({ key }) => key));
-  const rest = set
-    .filter(({ row }) => !said.has(row.field.key))
-    .map(({ row, list }) => settingWord(i18n.t, list.context, row.field, row.value));
-  return joinParts(i18n, [...parts.map(({ words }) => words), ...rest]) || empty;
+  const said = saidParts(i18n, rows, parts).map(({ words }) => words);
+  return unshown ?? (joinParts(i18n, said) || empty);
 }

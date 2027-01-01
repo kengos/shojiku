@@ -21,20 +21,22 @@ import { lengthText, type SummaryI18n } from './tableContentSummaries';
 import { readBand } from './tableStyleModel';
 import { sourceFrom } from './valueInEffect';
 
-export interface SummarisedItem {
-  readonly read: ReadFn;
-  readonly path: string;
-  readonly type: string;
-  /** The rows of the section. */
+/** The rows of a style, and what its keys are in effect with. */
+interface StyleValues {
   readonly rows: KeyRowList;
-  /** The keys the picture of the border edits, none where there is no picture. */
-  readonly picture: readonly string[];
-  /** What a style key is in effect with. */
   readonly value: (key: string) => EffectiveValue;
 }
 
-/** The item as the parts read it. */
-interface OwnValues extends SummarisedItem {
+export interface SummarisedItem extends StyleValues {
+  readonly read: ReadFn;
+  readonly path: string;
+  readonly type: string;
+  /** The keys the picture of the border edits, none where there is no picture. */
+  readonly picture: readonly string[];
+}
+
+/** What of the item's own values the parts read. */
+interface Own {
   /** The item's own values that a control of their row could show, whether it has one
    * or not: `abc` is no size, and a word made for a size would not fit it. */
   readonly shown: Readonly<Record<string, unknown>>;
@@ -44,7 +46,9 @@ interface OwnValues extends SummarisedItem {
   readonly said: ReadonlyMap<string, string>;
 }
 
-function ownValues({ t }: SummaryI18n, item: SummarisedItem): OwnValues {
+type OwnValues = SummarisedItem & Own;
+
+function ownValues<Item extends StyleValues>({ t }: SummaryI18n, item: Item): Item & Own {
   const { fields, values, context } = item.rows;
   const editable = fields.map((field) => ({ ...field, editable: true }));
   const held = setRows(editable, values, context).filter(({ widget }) => widget !== undefined);
@@ -95,12 +99,9 @@ function outlineParts(i18n: SummaryI18n, item: OwnValues): readonly SummaryPart[
 
 /** The fill, and what the picture of a border says: no row says that. */
 function boxParts(i18n: SummaryI18n, item: OwnValues): readonly SummaryPart[] {
-  const { read, path, picture, own } = item;
+  const { read, path, picture } = item;
   const bordered = picture.length > 0 && hasAnyBorder(readBorder(read, path));
-  return [
-    ownPart('backgroundColor', own('backgroundColor'), fillWords(i18n)),
-    { words: bordered ? i18n.t('panel.itemSection.fill.border') : '' },
-  ];
+  return [fillPart(i18n, item), { words: bordered ? i18n.t('panel.itemSection.fill.border') : '' }];
 }
 
 /** What the picture of a table's border says, which no row does. */
@@ -121,7 +122,7 @@ function borderIsSet({ read, path, picture }: SummarisedItem): boolean {
 }
 
 /** The lines of the text, whose words say what they are but for "None". */
-function decorationPart({ t }: SummaryI18n, { own, said }: OwnValues): SummaryPart {
+function decorationPart({ t }: SummaryI18n, { own, said }: Own): SummaryPart {
   const key = 'textDecoration';
   const words = said.get(key) ?? '';
   return {
@@ -130,14 +131,24 @@ function decorationPart({ t }: SummaryI18n, { own, said }: OwnValues): SummaryPa
   };
 }
 
+/** The text settings. */
+function textSettingParts(i18n: SummaryI18n, item: StyleValues & Own): readonly SummaryPart[] {
+  const { rows, shown, own } = item;
+  return [
+    ...textParts(i18n, readBand({ style: shown }), own('letterSpacing'), rows.context.wording),
+    decorationPart(i18n, item),
+  ];
+}
+
+function fillPart(i18n: SummaryI18n, { own }: Own): SummaryPart {
+  return ownPart('backgroundColor', own('backgroundColor'), fillWords(i18n));
+}
+
 function partsOf(i18n: SummaryI18n, item: OwnValues, id: StyleSectionId): readonly SummaryPart[] {
-  const { type, rows, shown, own, said } = item;
+  const { type, said } = item;
   switch (id) {
     case 'text':
-      return [
-        ...textParts(i18n, readBand({ style: shown }), own('letterSpacing'), rows.context.wording),
-        decorationPart(i18n, item),
-      ];
+      return textSettingParts(i18n, item);
     case 'fill':
       if (type === 'line') {
         return lineParts(item);
