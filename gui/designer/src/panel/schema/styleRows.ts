@@ -1,6 +1,6 @@
 // What the rows of one place's style are drawn from: the keys that get one, the
 // values written there, and what the place's cascade says about a key without
-// one. A host lays the rows out and applies their edits.
+// one. A host lays the rows out and applies their edits (`styleEdit`).
 
 import {
   itemKeyFacts,
@@ -14,10 +14,11 @@ import { record } from '../../wire/record';
 import { charGridVertical } from '../charGridText';
 import { supports } from '../engineSupport';
 import type { ItemPanelProps } from '../itemPanelProps';
+import { applyPanelOp } from '../model';
 import { verticalIn } from '../styleCondition';
 import { type Translate, verticalOptionLabel } from '../styleLabels';
 import { COMPOSITES } from './composites';
-import type { FieldValues } from './fieldEdit';
+import { type FieldEdit, type FieldValues, fieldEditOp } from './fieldEdit';
 import type { OfferedField } from './fieldOffer';
 import { emptyWord, helpOf } from './keyWords';
 import { styleFields } from './styleFields';
@@ -66,6 +67,12 @@ function placeNeeds(surface: StyleSurface): readonly string[] | undefined {
   }
 }
 
+/** Writes an edit of a row of `rows`, a style of the node at `path`. */
+export const styleEdit =
+  ({ controller, path }: Pick<StyleRowsProps, 'controller' | 'path'>, { base }: StyleRows) =>
+  (edit: FieldEdit) =>
+    applyPanelOp(controller, fieldEditOp(path, base, edit));
+
 /** Whether the engine takes a style at `surface` at all: where it does not, nothing
  * there offers to write one. */
 export function takesStyle(
@@ -93,7 +100,7 @@ export function styleRows(
   const values = record(cascade.own.style) ?? {};
   return {
     surface,
-    base: target?.base ?? [],
+    base: target?.base ?? ['style'],
     cascade,
     fields: styleFields({
       surface,

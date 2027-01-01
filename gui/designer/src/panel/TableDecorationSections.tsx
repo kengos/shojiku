@@ -15,14 +15,13 @@ import { BorderEditor } from './BorderEditor';
 import { readBorder } from './borderModel';
 import type { ItemSection } from './ItemSectionList';
 import { hasCapability, type ItemPanelProps } from './itemPanelProps';
-import { applyPanelOp } from './model';
 import { headingAt, PanelSection } from './PanelSection';
 import { TableConditionsSection } from './RowConditions';
 import { StripeFields } from './StripeFields';
 import { StyleNamesPicker } from './StyleNamesPicker';
 import { StyleSectionBody } from './StyleSectionBody';
-import { type FieldEdit, fieldEditOp } from './schema/fieldEdit';
 import { SchemaDisclosure } from './schema/SchemaDisclosure';
+import { styleEdit } from './schema/styleRows';
 import { sectionHelp } from './styleSurfaces';
 import { styleTab } from './styleTab';
 import { TableBandSections } from './TableBandSections';
@@ -40,12 +39,9 @@ export function TableDecorationSections(props: ItemPanelProps) {
   const styled = hasCapability(capabilities, 'table.style');
   const fill = tableFillRow(t, props);
   const stripes = stripeRows(t, props);
-  const {
-    rows: { values, context },
-    sections,
-    rest,
-  } = styleTab(i18n, props);
-  const onEdit = (edit: FieldEdit) => applyPanelOp(controller, fieldEditOp(path, ['style'], edit));
+  const { rows, sections, rest } = styleTab(i18n, props);
+  const { values, context } = rows;
+  const onEdit = styleEdit(props, rows);
   // Asked after a click on a row, so the tab is mounted.
   const heading = (index: number) => () => headingAt(root.current as HTMLDivElement, index);
 

@@ -7,10 +7,8 @@ import { useI18n } from '../i18n/context';
 import { borderEditorKeys } from './borderTypes';
 import { ItemBorder } from './ItemBorder';
 import type { ItemPanelProps } from './itemPanelProps';
-import { applyPanelOp } from './model';
 import { StylePlaceRows } from './StylePlaceRows';
-import { fieldEditOp } from './schema/fieldEdit';
-import { styleRows } from './schema/styleRows';
+import { styleEdit, styleRows } from './schema/styleRows';
 
 export function FrameStyleFields(
   props: Pick<
@@ -21,15 +19,16 @@ export function FrameStyleFields(
   const { t } = useI18n();
   const { controller, path, capabilities } = props;
   const picture = borderEditorKeys(capabilities);
+  const place = styleRows(t, props, { special: picture });
   return (
     <StylePlaceRows
-      place={styleRows(t, props, { special: picture })}
+      place={place}
       picture={
         picture.length > 0 ? (
           <ItemBorder controller={controller} path={path} capabilities={capabilities} />
         ) : undefined
       }
-      onEdit={(edit) => applyPanelOp(controller, fieldEditOp(path, ['style'], edit))}
+      onEdit={styleEdit(props, place)}
     />
   );
 }

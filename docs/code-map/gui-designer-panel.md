@@ -1912,7 +1912,7 @@ conditional rules the next section owns).
   with the even rows' `alternateStyleNames` list beside its own).
   `panel/TablePartFields.tsx` is the rows of one style of a table that is no item:
   `StylePlaceRows` over `styleRows` of a path and a `part`, its edits written at the
-  place's `base` (`partEdit`). The header row, the body rows and a rule draw it. These bodies assume
+  place's `base` (`styleEdit`). The header row, the body rows and a rule draw it. These bodies assume
   nothing about the panel's ~255px column: appearance editing is expected to
   move into a modal sheet, and a test mounts the bodies standalone so that move
   stays a change of render site. The caller gates `TableStyleBody` on `table.style`.
@@ -2585,7 +2585,8 @@ the page, the template, its `document` and its `defaults` (live).
   (`styleFields`), `values` and the `context` of `SchemaFields`. `part: 'mark'` is
   the circle around a text, and `header`, `row` and `alternateRow` are a table's. The direction that decides which keys act is
   `verticalIn`'s, and of a char_grid `charGridVertical`'s; `context.wording` then names
-  the alignment of its vertical lines. The host lays the rows out and applies the edits:
+  the alignment of its vertical lines. The host lays the rows out and applies the edits
+  (`styleEdit(props, rows)`, but for the circle, whose edits name its own node):
   `styleTab`, `tableFillRow`, `stripeRows`, `TablePartFields`, `FrameStyleFields` and `TextMarkRows`.
 - `schema/keyPlaces.ts` (pure) — where the panel shows each key of an item, of a
   part of one, such as its `box`, of a band, of the body, of the page, of the template,

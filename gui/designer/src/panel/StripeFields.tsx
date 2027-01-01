@@ -5,9 +5,8 @@
 import { useI18n } from '../i18n/context';
 import type { FallbackFocus } from './schema/rowFocus';
 import { SchemaDisclosure } from './schema/SchemaDisclosure';
-import type { StyleRowsProps } from './schema/styleRows';
+import { type StyleRowsProps, styleEdit } from './schema/styleRows';
 import { withPlaceHelp } from './schema/styleWords';
-import { partEdit } from './TablePartFields';
 import { stripeRows } from './tableKeyRows';
 
 const TITLES = { plain: 'panel.schema.more.stripe', set: 'panel.schema.moreSet.stripe' };
@@ -29,7 +28,7 @@ export function StripeFields({
       fields={place.fields}
       values={place.values}
       context={withPlaceHelp(t, place)}
-      onEdit={partEdit(context, place)}
+      onEdit={styleEdit(context, place)}
       fallbackFocus={fallbackFocus}
     />
   );
