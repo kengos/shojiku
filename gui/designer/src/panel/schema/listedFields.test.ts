@@ -7,7 +7,6 @@
 import { type CatalogSurface, surfaceKeys } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { defaultsStyleOwnedKeys } from '../DefaultsStyleFields';
-import { styleFormOwnedKeys } from '../StyleFormFields';
 import { capableFields, listedFields } from './listedFields';
 
 const SURFACES: readonly {
@@ -17,29 +16,6 @@ const SURFACES: readonly {
   /** The keys it is known to list, in catalog order. */
   readonly listed: readonly string[];
 }[] = [
-  {
-    name: 'the named-style form',
-    surface: { kind: 'style' },
-    owned: styleFormOwnedKeys(),
-    listed: [
-      'borderColor',
-      'borderRadius',
-      'borderStyle',
-      'borderWidth',
-      'hangingPunctuation',
-      'letterSpacing',
-      'lineBreak',
-      'opacity',
-      'overflow',
-      'textCombineUpright',
-      'textDecoration',
-      'textOrientation',
-      'textOverflow',
-      'textSpacingTrim',
-      'verticalAlign',
-      'writingMode',
-    ],
-  },
   {
     name: 'the defaults.style section',
     surface: { kind: 'defaultsStyle' },
@@ -68,7 +44,7 @@ describe.each(SURFACES)('$name', ({ surface, owned, listed }) => {
 });
 
 describe('capableFields', () => {
-  const fields = listedFields({ kind: 'style' }, styleFormOwnedKeys());
+  const fields = listedFields({ kind: 'style' }, []);
 
   it('keeps every field for a host that gates nothing', () => {
     expect(capableFields(fields, undefined)).toEqual(fields);
@@ -79,7 +55,12 @@ describe('capableFields', () => {
     expect(kept.map((field) => field.key).sort()).toEqual([
       'borderColor',
       'borderWidth',
+      'color',
+      'fontFamily',
+      'fontSize',
       'lineBreak',
+      'lineHeight',
+      'textAlign',
     ]);
   });
 

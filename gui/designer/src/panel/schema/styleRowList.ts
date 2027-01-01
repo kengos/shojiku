@@ -28,6 +28,8 @@ export interface StyleRowSource extends Omit<StyleFieldsInput, 'needs'> {
  * of its keys needs too. Empty for a place as old as the styles. */
 function placeNeeds(surface: StyleSurface): readonly string[] {
   switch (surface.kind) {
+    case 'style':
+      return keyNeeds('Template', 'styles');
     case 'itemStyle':
       return keyNeeds(`Item.${surface.type}`, 'style');
     case 'markStyle':

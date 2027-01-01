@@ -8,10 +8,9 @@
 // `TextField`: `defaultValue` + commit-on-blur, keyed by value so it reseeds on
 // its own external change and not on a sibling's commit. It does NOT carry
 // `TextField`'s reseed nonce, and does not need one — every `ComboField`
-// consumer stores the typed string VERBATIM, whether as an op (`plainTextOp`,
-// via the style callers) or into a local draft
-// (`StyleFormFields` builds no op at all). Nothing here normalises, so the
-// value in the key always moves with the entry.
+// consumer stores the typed string VERBATIM (`plainTextOp`, or an op of its
+// own). Nothing here normalises, so the value in the key always moves with the
+// entry.
 
 import type { ReactNode } from 'react';
 import { FIELD_LABEL, INPUT } from '../ui/chrome';

@@ -22,10 +22,8 @@ export function mostStyles(): number {
   return mostEntries('Template', 'styles');
 }
 
-/** One registry entry: its name, the display values of the editable style
- * fields, and the entry's own map as authored (what the form's 「その他の設定」
- * reads; a prop nobody edits — a per-side border map — survives edits and
- * renames byte-intact). */
+/** One registry entry: its name, what its look is previewed from
+ * (`styleDisplay`), and the entry's own map as authored, which the form edits. */
 export interface StyleEntry {
   readonly name: string;
   readonly style: Readonly<Record<string, string>>;
@@ -40,6 +38,12 @@ function display(value: unknown): string {
     return String(value);
   }
   return '';
+}
+
+/** The `STYLE_FIELDS` of a style's own map as text, `''` for one it does not set:
+ * what `stylePreview` draws a style from. */
+export function styleDisplay(values: Readonly<Record<string, unknown>>): Record<string, string> {
+  return Object.fromEntries(STYLE_FIELDS.map(({ key }) => [key, display(values[key])]));
 }
 
 /** Drop duplicate names, preserving first-seen order (a `styleNames` list may
@@ -70,12 +74,8 @@ export function readStylesView(raw: unknown): StyleEntry[] {
     if (name.length === 0) {
       continue;
     }
-    const style = record(value) ?? {};
-    entries.push({
-      name,
-      style: Object.fromEntries(STYLE_FIELDS.map((f) => [f.key, display(style[f.key])])),
-      values: style,
-    });
+    const values = record(value) ?? {};
+    entries.push({ name, style: styleDisplay(values), values });
   }
   return entries;
 }

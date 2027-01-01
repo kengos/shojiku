@@ -6,9 +6,8 @@
 
 import { enumValues } from '@shojiku/designer-core';
 
-/** The style keys the MVP panel edits (the wire `Style` subset). `kind` picks
- * the field widget; `options` lists the enum choices for a select, read from
- * the engine's key catalog when a field is drawn. */
+/** One of those keys. `kind` picks the field widget; `options` lists the enum choices
+ * for a select, read from the engine's key catalog when a field is drawn. */
 export interface StyleFieldSpec {
   readonly key: string;
   readonly labelKey: string;

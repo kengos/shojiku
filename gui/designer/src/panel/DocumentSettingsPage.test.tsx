@@ -113,7 +113,7 @@ describe('DocumentSettingsPage', () => {
     render(
       <Harness
         source={`styles:\n  heading: { fontWeight: bold }\n${BASE}`}
-        capabilities={['template.defaults', 'style.lineBreak']}
+        capabilities={['template.defaults', 'styles', 'style.lineBreak']}
       />,
     );
     openSection('Normal text');

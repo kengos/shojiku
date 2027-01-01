@@ -33,8 +33,8 @@ type FormState =
 export interface StylesManagerProps {
   readonly controller: EditorController;
   readonly fontFamilies?: readonly string[];
-  /** The engine's capability keys, for the form's 「その他の設定」;
-   * `undefined` = all (see `hasCapability`). */
+  /** The engine's capability keys, for the rows of the form; `undefined` = all
+   * (see `hasCapability`). */
   readonly capabilities?: readonly string[];
   /** The named-style usage index (name → references), threaded from Designer.
    * `null` (an unmaterialized document) forces a rename/delete to refuse — a
@@ -165,7 +165,6 @@ export function StylesManager({
             fontFamilies={fontFamilies}
             capabilities={capabilities}
             name={form.entry.name}
-            current={form.entry.style}
             values={form.entry.values}
             usage={usage}
           />

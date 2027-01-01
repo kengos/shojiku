@@ -29,7 +29,7 @@ export function StylePlaceRows({
   const { t } = useI18n();
   const root = useRef<HTMLDivElement>(null);
   const underUsual = useRef<HTMLDivElement>(null);
-  const { usual, others } = usualFirst(place.fields);
+  const { usual, others } = usualFirst(place.fields, place.surface);
   const rows = { values: place.values, context: withPlaceHelp(t, place), onEdit };
   // Asked once a row is gone, which can take the place off the page.
   const within = ({ current }: RefObject<HTMLDivElement | null>) =>
