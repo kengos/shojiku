@@ -1,9 +1,8 @@
-// The small parts every styled-band control row is built from: the horizontal
-// and vertical alignment segments, the on/off checkbox (bold, italic), and the
+// The small parts the controls of a column's style and of a header group's are built
+// from: the vertical alignment segment, the on/off checkbox (bold, italic), and the
 // line under a control that says where a value from elsewhere comes from. Split out of
 // `TableBandFields` (which composes them into the band's control set) so the
-// type-face row (`BandTypeFields`) and the column sheet's per-column row
-// (`TableColumnCells`) reach the same parts without importing the whole set.
+// type-face row (`BandTypeFields`) reaches them without importing the whole set.
 
 import { enumValues } from '@shojiku/designer-core';
 import type { ReactNode } from 'react';
@@ -14,10 +13,7 @@ import { type EffectiveValue, effectiveValueIn } from '../toolbar/effective';
 import { FIELD_LABEL } from '../ui/chrome';
 import {
   IconAlignBottom,
-  IconAlignCenter,
-  IconAlignLeft,
   IconAlignMiddle,
-  IconAlignRight,
   IconAlignTop,
 } from '../ui/icons';
 import { Segmented } from '../ui/Segmented';
@@ -25,52 +21,14 @@ import { styleOptionLabel } from './styleLabels';
 import { UnsetField } from './UnsetField';
 import { sourceOf } from './valueInEffect';
 
-/** The icon of each alignment. A value without one shows its label alone. */
-const ALIGN_ICONS: Readonly<Record<string, ReactNode>> = {
-  left: <IconAlignLeft size={15} />,
-  center: <IconAlignCenter size={15} />,
-  right: <IconAlignRight size={15} />,
-};
-
+/** The icon of each vertical alignment. A value without one shows its label alone. */
 const VALIGN_ICONS: Readonly<Record<string, ReactNode>> = {
   top: <IconAlignTop size={15} />,
   middle: <IconAlignMiddle size={15} />,
   bottom: <IconAlignBottom size={15} />,
 };
 
-/** The three-way alignment control, shared by the form of a column, that of a header
- * group and the column sheet's per-column row: one control, one vocabulary, one set of
- * glyphs. */
-export function AlignSegment({
-  value,
-  describedBy,
-  onChange,
-}: {
-  readonly value: string;
-  /** The id of the line that describes the control, where there is one. */
-  readonly describedBy?: string;
-  readonly onChange: (value: string) => void;
-}) {
-  const { t } = useI18n();
-  return (
-    <Segmented
-      ariaLabel={t('panel.field.textAlign')}
-      describedBy={describedBy}
-      value={value}
-      options={enumValues('TextAlign').map((option) => ({
-        value: option,
-        label: styleOptionLabel(t, 'textAlign', option),
-        icon: ALIGN_ICONS[option],
-      }))}
-      // A native radio fires no change for the already-checked option, so
-      // re-picking the alignment the cascade already yields authors nothing —
-      // which is the same outcome `alignWire` would reach anyway.
-      onChange={onChange}
-    />
-  );
-}
-
-/** The top / middle / bottom control — `AlignSegment`'s vertical twin. */
+/** The top / middle / bottom control — the vertical twin of `AlignSegment.tsx`. */
 export function VAlignSegment({
   value,
   describedBy,
