@@ -20,7 +20,7 @@ import {
 import { fireEvent, render, renderHook, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { type EditorController, useEditor } from '../editor/useEditor';
 import { I18nProvider, useI18n } from '../i18n/context';
 import { addCatalogKey, restoreCatalog } from '../testkit/catalogRelease';
@@ -30,18 +30,21 @@ import { sizeLimitRows } from './boxKeyRows';
 import { boxTarget } from './boxTarget';
 import { closedSummary } from './closedSummary';
 import { PropertyPanel } from './PropertyPanel';
+import { StyleChips } from './ruleStyleChips';
 import { COMPOSITES } from './schema/composites';
 import { type KeyRowChoice, type KeyRowList, keyRowList } from './schema/keyRowList';
 import { SchemaFields } from './schema/SchemaFields';
+import { type StyleRows, styleRows } from './schema/styleRows';
 import { styleTab } from './styleTab';
 import {
   type ClosedTable,
+  closedBand,
   closedEmpty,
   closedPages,
   closedRows,
   closedStyle,
 } from './tableClosedSections';
-import { minHeightRow, TABLE_KEY_ROWS, tableFillRow } from './tableKeyRows';
+import { minHeightRow, stripeRows, TABLE_KEY_ROWS, tableFillRow } from './tableKeyRows';
 
 afterEach(restoreCatalog);
 
@@ -233,7 +236,8 @@ function keysOf(
   });
 }
 
-/** What the closed section has to say of the one value a row has. */
+/** What the closed section has to say of the one value a row has: of one the row cannot
+ * show its label and, in short, why. */
 function expected(row: RowSays, field: CatalogField, value: unknown, words: ShortWords): string {
   // A text in a key of choices is a choice too, one the engine does not know included.
   const { kind } = field.spec;
@@ -244,8 +248,85 @@ function expected(row: RowSays, field: CatalogField, value: unknown, words: Shor
   // A word of the section's own has the row's in it, where the row says its value so.
   const agrees = !row.inWords || short?.includes(row.said);
   return (
-    row.unshown ?? (agrees ? short : undefined) ?? (choice ? row.said : `${row.label} ${row.said}`)
+    unshownAs(row) ??
+    (agrees ? short : undefined) ??
+    (choice ? row.said : `${row.label} ${row.said}`)
   );
+}
+
+const unshownAs = ({ label, unshown }: RowSays) =>
+  unshown && `${label}${unshown === SIDES ? '（辺ごと）' : '（表示できない値）'}`;
+const isUnshown = (part: string) => /.（(辺ごと|表示できない値)）$/.test(part);
+
+type Keys = readonly string[];
+/** What is said of a style, and the keys of it that have a row. */
+type PartsOf = (style: object) => { readonly parts: readonly string[]; readonly rows: Keys };
+
+/** What `partsOf` says of the keys a style sets, and not of an empty one. */
+function toldBy(partsOf: PartsOf): (style: object) => readonly string[] {
+  const unset = partsOf({}).parts;
+  return (style) => partsOf(style).parts.filter((part) => !unset.includes(part));
+}
+
+/** What the keys of a place are tried with. */
+interface Settings {
+  /** The keys that have a row. */
+  readonly drawn: Keys;
+  /** A style with one of them each, of a value its row can show. */
+  readonly shown: readonly object[];
+}
+function settingsOf(keys: ReturnType<typeof keysOf>, partsOf: PartsOf): Settings {
+  const told = toldBy(partsOf);
+  const drawn = keys.filter(({ field: { key } }) => partsOf({ [key]: [1] }).rows.includes(key));
+  const shown = drawn.flatMap(({ field, choices }) => {
+    const style = [...choices, ...valuesFor(field)]
+      .map((value) => ({ [field.key]: value }))
+      .find((one) => told(one).length > 0 && !told(one).some(isUnshown));
+    return style === undefined ? [] : [style];
+  });
+  return { drawn: drawn.map(({ field }) => field.key), shown };
+}
+
+/** What of two settings is not said as it is of each alone, where the first is `key` with
+ * a value its row cannot show and the second another key with a value of any kind: each
+ * such value is one part, and no part is a sentence. Two such values are tried once, with
+ * the key that comes first. Nothing for a key without a row. */
+function lostBeside(key: string, { drawn, shown }: Settings, partsOf: PartsOf): unknown[] {
+  if (!drawn.includes(key)) {
+    return [];
+  }
+  const told = toldBy(partsOf);
+  const others = drawn.slice(drawn.indexOf(key) + 1).map((other) => ({ [other]: { top: 1 } }));
+  const besides = [
+    ...shown.filter((one) => !(key in one)).map((beside) => ({ beside, count: 1 })),
+    ...others.map((beside) => ({ beside, count: 2 })),
+  ];
+  const lost: unknown[] = [];
+  for (const unshown of [{ [key]: [1] }, { [key]: { top: 1 } }]) {
+    for (const { beside, count } of besides) {
+      const { parts } = partsOf({ ...unshown, ...beside });
+      const missing = [...told(beside), ...told(unshown)].filter((part) => !parts.includes(part));
+      const sentences = parts.filter((part) => part.includes(UNSHOWN) || part.includes(SIDES));
+      if (missing.length + sentences.length > 0 || parts.filter(isUnshown).length !== count) {
+        lost.push({ unshown, beside, parts, missing });
+      }
+    }
+  }
+  return lost;
+}
+/** The cases of a place, one per key: all of them in one take seconds. `most`: fewer keys
+ * than have a value to try beside the others. */
+function besideCases(keys: ReturnType<typeof keysOf>, partsOf: PartsOf, most: number) {
+  let settings: Settings;
+  beforeAll(() => {
+    settings = settingsOf(keys, partsOf);
+  });
+  it('has rows with values to try beside each other', () => {
+    expect(settings.shown.length).toBeGreaterThan(most);
+  });
+  it.each(keys.map(({ field }) => field.key))('says the others beside a %s', (key) => {
+    expect(lostBeside(key, settings, partsOf)).toEqual([]);
+  });
 }
 
 /** The one row of `list` with a value, as it is drawn. */
@@ -326,10 +407,14 @@ describe('a section of the decoration tab', () => {
     return type === 'table' && first === GRID && others.length > 0 ? others.join('・') : summary;
   };
 
-  type Keys = ReturnType<typeof keysOf>;
   /** Every value of `keys` on an item of `type`, on one engine: what is said of one that
    * its row does not say, and how many were tried. */
-  function compare(engine: string, type: string, keys: Keys, short: ShortWords) {
+  function compare(
+    engine: string,
+    type: string,
+    keys: ReturnType<typeof keysOf>,
+    short: ShortWords,
+  ) {
     const wrong: unknown[] = [];
     let tried = 0;
     for (const { field, choices } of keys) {
@@ -365,13 +450,44 @@ describe('a section of the decoration tab', () => {
     return { wrong, tried };
   }
 
-  // Each engine is a case of its own: all four in one take seconds.
+  /** The keys the picture of the border has on some engines, and the fill of a table,
+   * which is a row of another section. */
+  const elsewhere = (type: string, key: string) =>
+    key.startsWith('border')
+      ? key !== 'borderRadius'
+      : type === 'table' && key === 'backgroundColor';
+
   const CASES = TYPES.flatMap((type) => Object.keys(ENGINES).map((engine) => [type, engine]));
-  it.each(CASES)('of a %s on an engine with %s says each value as its row does', (type, engine) => {
-    const { wrong, tried } = compare(engine, type, keysOf(surface(type)), wordsOf(type));
-    expect(wrong).toEqual([]);
-    expect(tried).toBeGreaterThan(surfaceKeys(surface(type)).length);
+  // A case per key: all of them in one take seconds.
+  describe.each(CASES)('of a %s on an engine with %s', (type, engine) => {
+    const keys = keysOf(surface(type));
+    it.each(keys.map((one) => [one.field.key, one] as const))(
+      'says each %s as its row does',
+      (key, one) => {
+        const { wrong, tried } = compare(engine, type, [one], wordsOf(type));
+        expect(wrong).toEqual([]);
+        if (!elsewhere(type, key)) {
+          expect(tried).toBeGreaterThanOrEqual(VALUES.length);
+        }
+      },
+    );
   });
+
+  describe.each(CASES.filter(([, engine]) => ['every key', 'no key'].includes(engine)))(
+    'of a %s on an engine with %s with a value it cannot show',
+    (type, engine) => {
+      const keys = keysOf(surface(type));
+      const capabilities = ENGINES[engine](keys[0].field);
+      const partsOf: PartsOf = (style) => {
+        const { sections } = tab(type, style, capabilities);
+        return {
+          parts: sections.flatMap(({ summary }) => summary.split('・')),
+          rows: sections.flatMap(({ fields }) => fields.map(({ key }) => key)),
+        };
+      };
+      besideCases(keys, partsOf, 1);
+    },
+  );
 
   // The kinds that no key of a style has today.
   it.each([
@@ -453,7 +569,11 @@ describe('a section of a table', () => {
   };
   const fillRow = (style: object, capabilities?: readonly string[]) =>
     tableFillRow(i18n.t, styled('table', style, capabilities));
-  const closedLook = (table: ClosedTable) => closedStyle(table, fillRow({}, table.capabilities));
+  /** No style of the banded rows. */
+  const stripes = (capabilities?: readonly string[]) =>
+    stripeRows(i18n.t, styled('table', {}, capabilities));
+  const closedLook = (table: ClosedTable) =>
+    closedStyle(table, fillRow({}, table.capabilities), stripes(table.capabilities));
   type Section = readonly [
     where: string,
     keys: readonly string[],
@@ -499,7 +619,7 @@ describe('a section of a table', () => {
           const others = closed({ ...table, read: readOf({}) })
             .split('・')
             .filter((words) => words !== UNSET_WORDS[key]);
-          const all = row.unshown === undefined ? [...others, said].sort() : [said];
+          const all = [...others, ...said.split('・')].sort();
           if (summary.split('・').sort().join('・') !== all.join('・')) {
             wrong.push({ key, value, capabilities, summary, said });
           }
@@ -526,7 +646,7 @@ describe('a section of a table', () => {
       const row = drawnRow(list);
       const said = expected(row, list.fields[0], value, {});
       const read = readOf({ type: 'table', style });
-      expect(closedStyle({ ...table, read }, list)).toBe(row.unshown ?? `${beside}${said}`);
+      expect(closedStyle({ ...table, read }, list, stripes(capabilities))).toBe(`${beside}${said}`);
     }
   });
 
@@ -537,8 +657,194 @@ describe('a section of a table', () => {
       const read = readOf({ row: { height: 20, minHeight: value } });
       const row = drawnRow(minHeightRow(i18n.t, read, undefined, ITEM) as KeyRowList);
       expect(closedRows({ i18n, read, path: ITEM, capabilities: undefined })).toBe(
-        row.unshown ?? `行の高さ 固定 20pt・見出し 自動・余白 4pt・最小の高さ ${row.said}`,
+        `行の高さ 固定 20pt・見出し 自動・余白 4pt・${unshownAs(row) ?? `最小の高さ ${row.said}`}`,
       );
+    },
+  );
+});
+
+describe('the style of the rows of a table', () => {
+  // One section has all of its keys, so a value is said with its label where its words
+  // alone would not tell which key it is of.
+  const LABELLED = ['opacity', 'textCombineUpright'];
+
+  type RowsPlace = readonly [
+    place: string,
+    node: (style: object) => object,
+    rows: (node: object, capabilities?: readonly string[]) => StyleRows,
+    closed: (table: ClosedTable, rows: StyleRows) => string,
+  ];
+  const props = (node: object, capabilities?: readonly string[]) => ({
+    controller: { read: readOf(node) } as EditorController,
+    path: ITEM,
+    capabilities,
+    fontFamilies: [],
+  });
+  const part =
+    (name: 'header' | 'row') =>
+    (node: object, capabilities?: readonly string[]): StyleRows =>
+      styleRows(i18n.t, props(node, capabilities), { part: name });
+  const NO_FILL: KeyRowList = {
+    fields: [],
+    values: {},
+    context: { shape: 'Style', unset: 'initial' },
+  };
+  const PLACES: readonly RowsPlace[] = [
+    [
+      'header',
+      (style) => ({ header: { style } }),
+      part('header'),
+      (table, rows) => closedBand(table, 'header', rows),
+    ],
+    [
+      'body',
+      (style) => ({ row: { style } }),
+      part('row'),
+      (table, rows) => closedBand(table, 'row', rows),
+    ],
+    [
+      'banded',
+      (alternateStyle) => ({ row: { alternateStyle } }),
+      (node, capabilities) => stripeRows(i18n.t, props(node, capabilities)),
+      (table, rows) =>
+        closedStyle(table, NO_FILL, rows)
+          .replace(/^(標準|縞模様|カスタム)・/, '')
+          .replace(/^縞模様（行）：/, ''),
+    ],
+  ];
+
+  /** One value of one key, as its row is drawn, and what is said of it in words. */
+  interface Tried {
+    readonly key: string;
+    readonly value: unknown;
+    readonly capabilities: readonly string[] | undefined;
+    readonly rows: StyleRows;
+    readonly row: RowSays;
+    readonly said: string;
+    readonly held: string;
+  }
+  /** Every value of one key in one place on one engine, each with a row. */
+  function tried(
+    engine: string,
+    { field, choices }: ReturnType<typeof keysOf>[number],
+    rowsAt: (style: object, capabilities?: readonly string[]) => StyleRows,
+  ): readonly Tried[] {
+    const { key } = field;
+    const capabilities = ENGINES[engine](field);
+    return [...valuesFor(field), ...choices].flatMap((value) => {
+      const rows = rowsAt({ [key]: value }, capabilities);
+      const fields = rows.fields.filter((one) => one.key === key);
+      // The colour of the bands has none: the swatch shows it.
+      if (fields.length === 0) {
+        return [];
+      }
+      const row = drawnRow({ ...rows, fields });
+      const words = expected(row, field, value, STYLE_WORDS);
+      const bare = LABELLED.includes(key) && row.unshown === undefined;
+      const said = bare && !words.startsWith(row.label) ? `${row.label} ${words}` : words;
+      const held = heldBy({ ...rows, fields }, row);
+      return [{ key, value, capabilities, rows, row, said, held }];
+    });
+  }
+  const KEYS = keysOf({ kind: 'style' });
+  /** A case per key and engine: all keys in one take seconds. */
+  const KEY_CASES = Object.keys(ENGINES).flatMap((engine) =>
+    KEYS.map((one) => [engine, one.field.key, one] as const),
+  );
+  /** Fewer values than are tried of a key: of the colour of the bands those that are no
+   * text, of any other all. */
+  const most = (place: string, key: string) =>
+    place === 'banded' && key === 'backgroundColor' ? 9 : VALUES.length - 1;
+
+  describe.each(PLACES)('(%s)', (place, nodeOf, rowsOf, closedOf) => {
+    it.each(KEY_CASES)('on an engine with %s says each %s as its row does', (engine, key, one) => {
+      const all = tried(engine, one, (style, capabilities) => rowsOf(nodeOf(style), capabilities));
+      const said = all.map(({ rows, row, ...each }) => {
+        const read = readOf(nodeOf({ [key]: each.value }));
+        const table = { i18n, read, path: ITEM, capabilities: each.capabilities };
+        return { ...each, summary: closedOf(table, rows) };
+      });
+      const wrong = said.filter(
+        (each) => each.summary !== each.said || !each.summary.includes(each.held),
+      );
+      expect(wrong).toEqual([]);
+      expect(all.length).toBeGreaterThan(most(place, key));
+    });
+
+    describe.each(['every key', 'no key'])(
+      'on an engine with %s with a value it cannot show',
+      (engine) => {
+        const capabilities = ENGINES[engine](KEYS[0].field);
+        const partsOf: PartsOf = (style) => {
+          const node = nodeOf(style);
+          const rows = rowsOf(node, capabilities);
+          const table = { i18n, read: readOf(node), path: ITEM, capabilities };
+          // The colour of the bands has no row: the preset it makes is not of the rows.
+          const look = ['標準', '縞模様', 'カスタム'];
+          const parts = closedOf(table, rows).split('・');
+          return {
+            parts: parts.filter((one) => !look.includes(one)),
+            rows: rows.fields.map(({ key }) => key),
+          };
+        };
+        besideCases(KEYS, partsOf, 15);
+      },
+    );
+  });
+
+  // The list of rules has a chip for each value, in the words of the closed section; a
+  // colour is a dot after its label.
+  const CHIPS: ShortWords = {
+    fontWeight: { '"normal"': '太字にしない' },
+    fontStyle: { '"normal"': '斜体にしない' },
+  };
+  const RULE = `${ITEM}.row.conditionalStyles[0]`;
+  const ruleRows = (style: object, capabilities?: readonly string[]) => {
+    const read: ReadFn = (path) => (path === RULE ? { style } : undefined);
+    const controller = { read } as EditorController;
+    return styleRows(i18n.t, { ...props({}, capabilities), controller, path: RULE }, {});
+  };
+  /** The chips of a rule: what each says, after `●` where it has a dot. */
+  function chipsOf(rows: StyleRows): readonly string[] {
+    const holder = document.createElement('div');
+    holder.innerHTML = renderToStaticMarkup(
+      <Japanese>
+        <StyleChips rows={rows} styleNameCount={0} />
+      </Japanese>,
+    );
+    return Array.from(holder.querySelectorAll('.rounded-full'), (one) => {
+      const dot = one.querySelector('[style]') === null ? '' : '●';
+      return `${dot}${one.textContent}`;
+    });
+  }
+  it.each(KEY_CASES)(
+    '(rule) on an engine with %s has one chip for each %s, as its row says it',
+    (engine, key, one) => {
+      const all = tried(engine, one, ruleRows).map(({ rows, row, said, ...each }) => {
+        const { value } = each;
+        // `said` is what the closed sections above are held to, whether the row shows the
+        // value or not. A row without effect shows a text that is no color too.
+        const dot =
+          ['color', 'backgroundColor'].includes(key) &&
+          typeof value === 'string' &&
+          /^#[0-9a-f]{6}$/i.test(value);
+        const chip = CHIPS[key]?.[JSON.stringify(value)] ?? (dot ? `●${row.label}` : said);
+        return { ...each, chip, chips: chipsOf(rows) };
+      });
+      expect(all.filter(({ chip, chips }) => chips.join('|') !== chip)).toEqual([]);
+      expect(all.length).toBeGreaterThan(most('rule', key));
+    },
+  );
+
+  describe.each(['every key', 'no key'])(
+    '(rule) on an engine with %s with a value it cannot show',
+    (engine) => {
+      const capabilities = ENGINES[engine](KEYS[0].field);
+      const partsOf: PartsOf = (style) => {
+        const rows = ruleRows(style, capabilities);
+        return { parts: chipsOf(rows), rows: rows.fields.map(({ key }) => key) };
+      };
+      besideCases(KEYS, partsOf, 15);
     },
   );
 });
@@ -605,12 +911,12 @@ describe('on the panel', () => {
   }
 
   it.each([
-    ['ellipse', undefined, 'textAlign: ""', [UNSHOWN], [UNSHOWN]],
+    ['ellipse', undefined, 'textAlign: ""', ['文字配置（表示できない値）'], [UNSHOWN]],
     [
       'ellipse',
       undefined,
       'borderWidth: { top: 1 }, letterSpacing: " "',
-      [UNSHOWN, SIDES],
+      ['文字の間隔（表示できない値）', '枠線の太さ（辺ごと）'],
       [UNSHOWN, SIDES],
     ],
     [
@@ -654,5 +960,19 @@ describe('on the panel', () => {
     expect(said.map((section) => section.rows.map((row) => row.unshown ?? row.said))).toEqual(
       rows.map((row) => [row]),
     );
+  });
+
+  // The label of this switch is the very word the section has for its "on".
+  it.each([
+    [
+      '内容',
+      'keepTogether: "yes"',
+      '行を次のページに続ける・見出し行をくり返す・途中で分けない（表示できない値）',
+    ],
+    ['装飾', 'header: { visuallyHidden: "yes" }', '標準・見出し行を隠す（表示できない値）'],
+  ])('of a table (%s) does not say that a switch with %s is on', (tab, written, closed) => {
+    const table = `{ type: table, data: { key: rows }, columns: [ { label: A } ], ${written} }`;
+    const said = sections(tab, table).filter(({ rows }) => rows.some(({ unshown }) => unshown));
+    expect(said).toEqual([{ closed, rows: [expect.objectContaining({ unshown: UNSHOWN })] }]);
   });
 });

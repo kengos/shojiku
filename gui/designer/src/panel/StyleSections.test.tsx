@@ -241,7 +241,7 @@ describe('the opacity section', () => {
   it('says that a QR code stays opaque', () => {
     open(source('qr_code'));
     press('About Opacity');
-    expect(screen.getByText(/only to this item's own fill and border/)).toBeTruthy();
+    expect(screen.getByText(/only to the fill and the border/)).toBeTruthy();
   });
 
   it('writes the percentage as a fraction, and says that all of an image fades', () => {
@@ -334,14 +334,14 @@ describe('a section with a value that cannot be shown', () => {
   ])('%s says so closed as its row %s does, for %s', (title, label, line) => {
     open(source('rect', [line]));
     const [closed, row] = both(title, label);
-    expect(closed).toBe(sentence);
+    expect(closed).toBe(`${label} (can't be shown here)`);
     expect(row).toContain(sentence);
   });
 
-  it('says so beside a value that can be', () => {
+  it('says so after a value that can be', () => {
     open(source('image', ['fontSize: 12', 'letterSpacing: [2]']));
     const [closed, row] = both('Text', 'Letter spacing');
-    expect(closed).toBe(sentence);
+    expect(closed).toBe("12pt · Letter spacing (can't be shown here)");
     expect(row).toContain(sentence);
   });
 

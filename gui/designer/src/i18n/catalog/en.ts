@@ -818,7 +818,8 @@ export const en: LanguageCatalog = {
     'panel.tableSection.headerBand.help': 'Formatting for the row of column labels only.',
     'panel.tableSection.bodyBand.title': 'Body row format',
     'panel.tableSection.bodyBand.help':
-      'Formatting for the data rows. Banded rows are switched on in "{section}".',
+      'Formatting for the data rows. Banded rows are switched on in "{section}". Banded rows and the rules under "{conditions}" can give some of the rows another look.',
+    'panel.tableSection.verticalAlignHelp': 'It has no effect in cells whose text runs vertically.',
     'panel.tableSection.band.fill': 'Fill {value}',
     'panel.tableSection.band.color': 'Text {value}',
     'panel.tableSection.band.unset': 'Not set',
@@ -1045,7 +1046,6 @@ export const en: LanguageCatalog = {
     'panel.rowConditions.addsStyleNames': 'Named style ×{count}',
     'panel.rowConditions.notBold': 'Not bold',
     'panel.rowConditions.notItalic': 'Not italic',
-    'panel.rowConditions.addsOther': 'Other ×{count}',
     'border.fromStyle': 'Border from style "{name}"',
     'border.tableNote':
       'On a table, one width for all sides is the grid between the cells; a per-side setting draws an outer frame instead.',
@@ -1130,6 +1130,8 @@ export const en: LanguageCatalog = {
     'panel.schema.moreSet.row': 'More settings for body rows ({n, number} set)',
     'panel.schema.more.header': 'More settings for the header row',
     'panel.schema.moreSet.header': 'More settings for the header row ({n, number} set)',
+    'panel.schema.more.stripe': 'More settings for banded rows',
+    'panel.schema.moreSet.stripe': 'More settings for banded rows ({n, number} set)',
     'panel.schema.more.box': 'More layout settings',
     'panel.schema.moreSet.box': 'More layout settings ({n, number} set)',
     'panel.schema.more.template': 'More template settings',
@@ -1139,6 +1141,8 @@ export const en: LanguageCatalog = {
     'panel.schema.readOnly.sides': "Each side has its own border. This can't be changed here.",
     'panel.schema.readOnly.value': "This setting has a value that can't be shown or changed here.",
     'panel.schema.readOnly.where': 'You can edit it in the template file (YAML).',
+    'panel.schema.summary.sides': '{label} (one per side)',
+    'panel.schema.summary.value': "{label} (can't be shown here)",
     'panel.schema.readOnly.noEffect': 'This setting has no effect here.',
     'panel.schema.clear': 'Clear {field}',
     'panel.schema.unsetValue': 'Value when not set: {value}',
@@ -1227,7 +1231,7 @@ export const en: LanguageCatalog = {
     'panel.itemSection.opacity.help':
       '100% is fully opaque, 0% invisible. Applies to what this item draws itself.',
     'panel.itemSection.opacity.decorationHelp':
-      "100% is fully opaque, 0% invisible. Applies only to this item's own fill and border — not to what it contains or draws inside.",
+      '100% is fully opaque, 0% invisible. Applies only to the fill and the border, not to what is inside.',
     'panel.box.x': 'X',
     'panel.box.y': 'Y',
     'panel.box.w': 'Width',

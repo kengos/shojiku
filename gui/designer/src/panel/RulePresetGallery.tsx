@@ -1,8 +1,8 @@
 // The rule editor's 「書式設定のスタイル」 row: one sample tile per format preset
 // (`rulePresets`), drawn in the format it applies — Sheets' conditional-format
 // style samples, as pictures rather than names. The tile matching the rule's
-// wire is pressed. The eight format controls below it stay the way to adjust
-// anything a preset set.
+// wire is pressed. The rows below it stay the way to adjust anything a
+// preset set.
 //
 // The colours drawn are the presets' own constants, never document strings, so
 // they may reach an inline style as they are.

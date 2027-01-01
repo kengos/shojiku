@@ -84,6 +84,11 @@ function openDetail() {
   fireEvent.click(screen.getByRole('button', { name: 'Body row format' }));
 }
 
+/** The weight of the header row (0) or of the body rows (1), open. */
+const weight = (band: 0 | 1) => screen.getAllByRole('combobox', { name: 'Weight' })[band];
+const pick = (control: HTMLElement, value: string) =>
+  fireEvent.change(control, { target: { value } });
+
 describe('TableStyleSection', () => {
   it('mounts standalone, outside the property panel, over its own context alone', () => {
     section(TABLE);
@@ -169,7 +174,7 @@ describe('TableStyleSection', () => {
   it('edits a header property from the detail, at the header key path', () => {
     const controller = section(TABLE);
     openDetail();
-    fireEvent.click(screen.getAllByRole('checkbox', { name: 'Bold' })[0]);
+    pick(weight(0), 'bold');
     expect(controller.apply).toHaveBeenCalledWith({
       op: 'setScalar',
       path: PATH,
@@ -181,7 +186,7 @@ describe('TableStyleSection', () => {
   it('edits a body-row property at the row key path, not the header’s', () => {
     const controller = section(TABLE);
     openDetail();
-    fireEvent.click(screen.getAllByRole('checkbox', { name: 'Bold' })[1]);
+    pick(weight(1), 'bold');
     expect(controller.apply).toHaveBeenCalledWith({
       op: 'setScalar',
       path: PATH,
@@ -190,10 +195,10 @@ describe('TableStyleSection', () => {
     });
   });
 
-  it('clears a header property when its control is switched back off', () => {
+  it('clears a header property with its ×', () => {
     const controller = section({ ...TABLE, header: { style: { fontWeight: 'bold' } } });
     openDetail();
-    fireEvent.click(screen.getAllByRole('checkbox', { name: 'Bold' })[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Weight' }));
     expect(controller.apply).toHaveBeenCalledWith({
       op: 'removeKey',
       path: PATH,
@@ -205,27 +210,6 @@ describe('TableStyleSection', () => {
     section(TABLE);
     openDetail();
     expect(screen.getByText('#ededed')).not.toBeNull();
-  });
-
-  it('authors nothing when the already-active alignment is re-picked', () => {
-    // The no-dispatch half is the PLATFORM's doing (a native radio fires no
-    // change for the checked option), so on its own the assertion could pass
-    // over a control that dispatches nothing at all. The positive control is
-    // what makes it discriminating: a DIFFERENT alignment in the same harness
-    // must dispatch.
-    const controller = section({ ...TABLE, header: { style: { textAlign: 'center' } } });
-    openDetail();
-    const centre = screen.getAllByRole<HTMLInputElement>('radio', { name: 'Center' })[0];
-    expect(centre.checked).toBe(true);
-    fireEvent.click(centre);
-    expect(controller.apply).not.toHaveBeenCalled();
-    fireEvent.click(screen.getAllByRole('radio', { name: 'Right' })[0]);
-    expect(controller.apply).toHaveBeenCalledWith({
-      op: 'setScalar',
-      path: PATH,
-      keys: ['header', 'style', 'textAlign'],
-      value: 'right',
-    });
   });
 
   it('keeps a hostile colour out of every inline style', () => {
@@ -317,7 +301,7 @@ describe('TableStyleSection', () => {
   it('picks a header alignment at the header key path', () => {
     const controller = section(TABLE);
     openDetail();
-    fireEvent.click(screen.getAllByRole('radio', { name: 'Right' })[0]);
+    pick(screen.getAllByRole('combobox', { name: 'Text alignment' })[0], 'right');
     expect(controller.apply).toHaveBeenCalledWith({
       op: 'setScalar',
       path: PATH,
@@ -325,6 +309,7 @@ describe('TableStyleSection', () => {
       value: 'right',
     });
   });
+
   it('draws the miniature’s labels in the band’s OWN text colour', () => {
     // Found by looking at the running app: a dark header fill goes with light
     // label text, and a fixed ink made the miniature unreadable AND wrong about
@@ -371,7 +356,7 @@ describe('TableStyleSection — the miniature draws the PAGE, the gallery reads 
   it('opens the detail with the bands intact and authors nothing by rendering', () => {
     const controller = section(TABLE, undefined, { defaults: { style: { color: '#00aa00' } } });
     openDetail();
-    expect(screen.getAllByRole('group', { name: 'Text alignment' })).toHaveLength(2);
+    expect(screen.getAllByRole('combobox', { name: 'Text alignment' })).toHaveLength(2);
     expect(controller.apply).not.toHaveBeenCalled();
     expect(controller.applyAll).not.toHaveBeenCalled();
   });
@@ -379,7 +364,7 @@ describe('TableStyleSection — the miniature draws the PAGE, the gallery reads 
   it('still clears the LAST band property with a key removal, pruning the map', () => {
     const controller = section({ ...TABLE, row: { style: { fontWeight: 'bold' } } });
     openDetail();
-    fireEvent.click(screen.getAllByRole('checkbox', { name: 'Bold' })[1]);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Weight' }));
     expect(controller.apply).toHaveBeenCalledWith({
       op: 'removeKey',
       path: PATH,
@@ -426,6 +411,8 @@ describe('TableStyleSection — the invisible header row', () => {
       'table.style',
       'table.header.visuallyHidden',
     ]);
+    expect(screen.queryByText(new RegExp(NOTE))).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Body row format' }));
     expect(screen.queryByText(new RegExp(NOTE))).toBeNull();
     openDetail();
     expect(screen.getByText(new RegExp(NOTE))).not.toBeNull();
@@ -524,16 +511,16 @@ describe('TableStyleSection — the stripe colour and the bands’ named styles'
     section(TABLE);
     openDetail();
     // Both bands carry it when the engine declares both keys.
-    expect(screen.getAllByRole('group', { name: 'Vertical alignment' })).toHaveLength(2);
+    expect(screen.getAllByRole('combobox', { name: 'Vertical alignment' })).toHaveLength(2);
     cleanup();
     // The header band's key alone: a body band's value would change nothing.
-    section(TABLE, ['table.style', 'table.header.style.verticalAlign']);
+    section(TABLE, ['table.style', 'style.verticalAlign', 'table.header.style.verticalAlign']);
     openDetail();
-    expect(screen.getAllByRole('group', { name: 'Vertical alignment' })).toHaveLength(1);
+    expect(screen.getAllByRole('combobox', { name: 'Vertical alignment' })).toHaveLength(1);
     cleanup();
-    section(TABLE, ['table.style']);
+    section(TABLE, ['table.style', 'style.verticalAlign']);
     openDetail();
-    expect(screen.queryByRole('group', { name: 'Vertical alignment' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Vertical alignment' })).toBeNull();
   });
 
   it('edits the header band’s named styles at `header.styleNames`', () => {

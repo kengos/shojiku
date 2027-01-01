@@ -14,10 +14,13 @@ import type { RowConditionRow } from './rowConditionsModel';
 import { maxRowConditions } from './ruleOrder';
 import { StyleChips } from './ruleStyleChips';
 import { ruleSummary } from './ruleSummary';
+import type { StyleRows } from './schema/styleRows';
 import type { RuleDrag } from './useRuleDrag';
 
 export interface RuleCardProps {
   readonly rule: RowConditionRow;
+  /** The rows of its style. */
+  readonly rows: StyleRows;
   readonly picked: PickerOption | undefined;
   /** Where the card sits: its display position among `count`, whether the
    * engine applies it at all, and whether the drop line paints above / below. */
@@ -38,7 +41,7 @@ export interface RuleCardProps {
 
 const DROP_LINE = 'pointer-events-none absolute right-0 left-0 h-0.5 rounded-full bg-accent';
 
-export function RuleCard({ rule, picked, place, actions, drag }: RuleCardProps) {
+export function RuleCard({ rule, rows, picked, place, actions, drag }: RuleCardProps) {
   const { t } = useI18n();
   const { display, count } = place;
   // A lone rule has nowhere to go, so it carries no grip and no move buttons
@@ -105,7 +108,7 @@ export function RuleCard({ rule, picked, place, actions, drag }: RuleCardProps) 
           <IconTrash size={14} />
         </IconButton>
       </div>
-      <StyleChips rule={rule} />
+      <StyleChips rows={rows} styleNameCount={rule.styleNameCount} />
       {place.applied ? null : (
         <p className="mx-2 mt-0 mb-1.5 text-muted text-xs">
           {t('panel.rowConditions.overCap', { max: maxRowConditions() })}

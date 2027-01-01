@@ -838,7 +838,8 @@ export const ja: LanguageCatalog = {
     'panel.tableSection.headerBand.help': '列見出しの行だけに効く書式です。',
     'panel.tableSection.bodyBand.title': '本文行の書式',
     'panel.tableSection.bodyBand.help':
-      'データの行に効く書式です。縞模様は「{section}」で切り替えます。',
+      'データの行に効く書式です。縞模様は「{section}」で切り替えます。縞の行と「{conditions}」のルールに当てはまる行は、別の見た目にできます。',
+    'panel.tableSection.verticalAlignHelp': '縦書きのセルでは効きません。',
     'panel.tableSection.band.fill': '背景 {value}',
     'panel.tableSection.band.color': '文字 {value}',
     'panel.tableSection.band.unset': '指定なし',
@@ -1063,7 +1064,6 @@ export const ja: LanguageCatalog = {
     'panel.rowConditions.addsStyleNames': '名前付きスタイル {count} 件',
     'panel.rowConditions.notBold': '太字にしない',
     'panel.rowConditions.notItalic': '斜体にしない',
-    'panel.rowConditions.addsOther': 'その他 ×{count}',
     'border.fromStyle': '枠線はスタイル「{name}」由来',
     'border.tableNote':
       '表では、全辺に1つの太さを指定するとセルの間の罫線に、辺ごとに指定すると外枠になります。',
@@ -1148,6 +1148,8 @@ export const ja: LanguageCatalog = {
     'panel.schema.moreSet.row': '本文行のその他の設定（{n, number}件設定済み）',
     'panel.schema.more.header': '見出し行のその他の設定',
     'panel.schema.moreSet.header': '見出し行のその他の設定（{n, number}件設定済み）',
+    'panel.schema.more.stripe': '縞の行のその他の設定',
+    'panel.schema.moreSet.stripe': '縞の行のその他の設定（{n, number}件設定済み）',
     'panel.schema.more.box': '配置のその他の設定',
     'panel.schema.moreSet.box': '配置のその他の設定（{n, number}件設定済み）',
     'panel.schema.more.template': 'テンプレートのその他の設定',
@@ -1158,6 +1160,8 @@ export const ja: LanguageCatalog = {
       '上下左右で別々の枠線が設定されています。この画面では変更できません。',
     'panel.schema.readOnly.value': 'この画面では表示も変更もできない値が設定されています。',
     'panel.schema.readOnly.where': 'テンプレートのファイル（YAML）で編集できます。',
+    'panel.schema.summary.sides': '{label}（辺ごと）',
+    'panel.schema.summary.value': '{label}（表示できない値）',
     'panel.schema.readOnly.noEffect': 'ここでは効かない設定です。',
     'panel.schema.clear': '「{field}」の設定を消す',
     'panel.schema.unsetValue': '未設定のときの値 {value}',
@@ -1245,7 +1249,7 @@ export const ja: LanguageCatalog = {
     'panel.itemSection.opacity.help':
       '100% で不透明、0% で見えなくなります。この項目自身が描くものに効きます。',
     'panel.itemSection.opacity.decorationHelp':
-      '100% で不透明、0% で見えなくなります。この項目自身の塗りと枠線だけに効き、中身には効きません。',
+      '100% で不透明、0% で見えなくなります。塗りと枠線だけに効き、中身には効きません。',
     'panel.box.x': 'X',
     'panel.box.y': 'Y',
     'panel.box.w': '幅',

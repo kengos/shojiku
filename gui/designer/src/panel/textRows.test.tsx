@@ -229,8 +229,11 @@ describe.each(NAMES)('%s', (name) => {
   it('says closed what its rows say of a value none of them can show', () => {
     const closed = open(item(name, 'fontSize: -5, textCombineUpright: [ 2 ]'));
     const said = "This setting has a value that can't be shown or changed here.";
-    expect(closed.slice(0, 2).map(([, summary]) => summary)).toEqual([said, said]);
-    for (const label of ['Font size', 'Horizontal in vertical']) {
+    const labels = ['Font size', 'Horizontal in vertical'];
+    expect(closed.slice(0, 2).map(([, summary]) => summary)).toEqual(
+      labels.map((label) => `${label} (can't be shown here)`),
+    );
+    for (const label of labels) {
       expect(screen.getByRole('group', { name: label }).textContent).toContain(said);
       press(`Clear ${label}`);
     }

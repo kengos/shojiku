@@ -4,37 +4,41 @@
 // panel's other sections use.
 
 import type { ReadFn } from '@shojiku/designer-core';
-import type { EffectiveValue } from '../toolbar/effective';
+import { type EffectiveValue, effectiveValueIn } from '../toolbar/effective';
 import { hasAnyBorder, readBorder } from './borderModel';
 import { hasBorderBox } from './borderTypes';
 import { closedSummary } from './closedSummary';
 import { fillWords, textParts } from './itemSectionSummaries';
+import { isSet } from './schema/fieldEdit';
 import type { KeyRowList } from './schema/keyRowList';
 import { labelled } from './schema/keyWords';
 import { setRows } from './schema/SchemaFields';
+import type { StyleRows } from './schema/styleRows';
 import type { StyleSectionId } from './schema/styleSections';
 import { valueWords } from './schema/valueWords';
 import { sourceText } from './sourceName';
-import { ownPart, type SummaryPart } from './summaryPart';
+import { type KeyPart, ownPart, type SummaryPart } from './summaryPart';
 import { borderParts, borderWidthRaw } from './tableBorderSummary';
 import { lengthText, type SummaryI18n } from './tableContentSummaries';
 import { readBand } from './tableStyleModel';
 import { sourceFrom } from './valueInEffect';
 
-export interface SummarisedItem {
-  readonly read: ReadFn;
-  readonly path: string;
-  readonly type: string;
-  /** The rows of the section. */
+/** The rows of a style, and what its keys are in effect with. */
+interface StyleValues {
   readonly rows: KeyRowList;
-  /** The keys the picture of the border edits, none where there is no picture. */
-  readonly picture: readonly string[];
-  /** What a style key is in effect with. */
   readonly value: (key: string) => EffectiveValue;
 }
 
-/** The item as the parts read it. */
-interface OwnValues extends SummarisedItem {
+export interface SummarisedItem extends StyleValues {
+  readonly read: ReadFn;
+  readonly path: string;
+  readonly type: string;
+  /** The keys the picture of the border edits, none where there is no picture. */
+  readonly picture: readonly string[];
+}
+
+/** What of the item's own values the parts read. */
+interface Own {
   /** The item's own values that a control of their row could show, whether it has one
    * or not: `abc` is no size, and a word made for a size would not fit it. */
   readonly shown: Readonly<Record<string, unknown>>;
@@ -44,7 +48,9 @@ interface OwnValues extends SummarisedItem {
   readonly said: ReadonlyMap<string, string>;
 }
 
-function ownValues({ t }: SummaryI18n, item: SummarisedItem): OwnValues {
+type OwnValues = SummarisedItem & Own;
+
+function ownValues<Item extends StyleValues>({ t }: SummaryI18n, item: Item): Item & Own {
   const { fields, values, context } = item.rows;
   const editable = fields.map((field) => ({ ...field, editable: true }));
   const held = setRows(editable, values, context).filter(({ widget }) => widget !== undefined);
@@ -57,16 +63,18 @@ function ownValues({ t }: SummaryI18n, item: SummarisedItem): OwnValues {
 }
 
 /** The words of `key`, a named style's value included: that one is not the item's
- * own, so its part names no key. */
+ * own, so its part names no key. It has none where the item sets the key to what the
+ * engine cannot read: the named style's value is not in effect, and the row says so. */
 function partInEffect(
-  { value, own }: OwnValues,
+  { rows, value, own }: OwnValues,
   key: string,
   words: (value: string) => string,
 ): SummaryPart {
   const { value: inEffect, origin } = value(key);
-  return origin === 'own'
-    ? ownPart(key, own(key), words)
-    : { words: inEffect === '' ? '' : words(inEffect) };
+  if (origin === 'own') {
+    return ownPart(key, own(key), words);
+  }
+  return { words: inEffect === '' || isSet(rows.values, key) ? '' : words(inEffect) };
 }
 
 const asWritten = (value: string) => value;
@@ -83,7 +91,9 @@ function outlineParts(i18n: SummaryI18n, item: OwnValues): readonly SummaryPart[
   const sides = ['borderWidth', 'borderColor'].flatMap((key) => {
     const { bySide, origin, styleName } = item.value(key);
     const source = sourceFrom(origin, styleName);
-    return bySide && source !== null ? [sourceText(i18n.t, source, { bySide })] : [];
+    return bySide && source !== null && !isSet(item.rows.values, key)
+      ? [sourceText(i18n.t, source, { bySide })]
+      : [];
   });
   return [
     partInEffect(item, 'borderWidth', lengthText),
@@ -95,12 +105,9 @@ function outlineParts(i18n: SummaryI18n, item: OwnValues): readonly SummaryPart[
 
 /** The fill, and what the picture of a border says: no row says that. */
 function boxParts(i18n: SummaryI18n, item: OwnValues): readonly SummaryPart[] {
-  const { read, path, picture, own } = item;
+  const { read, path, picture } = item;
   const bordered = picture.length > 0 && hasAnyBorder(readBorder(read, path));
-  return [
-    ownPart('backgroundColor', own('backgroundColor'), fillWords(i18n)),
-    { words: bordered ? i18n.t('panel.itemSection.fill.border') : '' },
-  ];
+  return [fillPart(i18n, item), { words: bordered ? i18n.t('panel.itemSection.fill.border') : '' }];
 }
 
 /** What the picture of a table's border says, which no row does. */
@@ -121,7 +128,7 @@ function borderIsSet({ read, path, picture }: SummarisedItem): boolean {
 }
 
 /** The lines of the text, whose words say what they are but for "None". */
-function decorationPart({ t }: SummaryI18n, { own, said }: OwnValues): SummaryPart {
+function decorationPart({ t }: SummaryI18n, { own, said }: Own): KeyPart {
   const key = 'textDecoration';
   const words = said.get(key) ?? '';
   return {
@@ -130,14 +137,24 @@ function decorationPart({ t }: SummaryI18n, { own, said }: OwnValues): SummaryPa
   };
 }
 
+/** The text settings. */
+function textSettingParts(i18n: SummaryI18n, item: StyleValues & Own): readonly KeyPart[] {
+  const { rows, shown, own } = item;
+  return [
+    ...textParts(i18n, readBand({ style: shown }), own('letterSpacing'), rows.context.wording),
+    decorationPart(i18n, item),
+  ];
+}
+
+function fillPart(i18n: SummaryI18n, { own }: Own): KeyPart {
+  return ownPart('backgroundColor', own('backgroundColor'), fillWords(i18n));
+}
+
 function partsOf(i18n: SummaryI18n, item: OwnValues, id: StyleSectionId): readonly SummaryPart[] {
-  const { type, rows, shown, own, said } = item;
+  const { type, said } = item;
   switch (id) {
     case 'text':
-      return [
-        ...textParts(i18n, readBand({ style: shown }), own('letterSpacing'), rows.context.wording),
-        decorationPart(i18n, item),
-      ];
+      return textSettingParts(i18n, item);
     case 'fill':
       if (type === 'line') {
         return lineParts(item);
@@ -154,6 +171,12 @@ function partsOf(i18n: SummaryI18n, item: OwnValues, id: StyleSectionId): readon
       // A choice, whose word alone says which key it is of, or the one value there.
       return Array.from(said, ([key, words]) => ({ key, words }));
   }
+}
+
+/** The words for the keys of a style that is in one section as a whole. */
+export function wholeStyleParts(i18n: SummaryI18n, rows: StyleRows): readonly KeyPart[] {
+  const item = ownValues(i18n, { rows, value: (key) => effectiveValueIn(rows.cascade, key) });
+  return [...textSettingParts(i18n, item), fillPart(i18n, item)];
 }
 
 export function styleSectionSummary(

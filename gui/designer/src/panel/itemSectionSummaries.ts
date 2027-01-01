@@ -5,7 +5,7 @@
 
 import { labelled } from './schema/keyWords';
 import type { Wording } from './styleLabels';
-import { ownPart, type SummaryPart } from './summaryPart';
+import { type KeyPart, ownPart } from './summaryPart';
 import { lengthText, type SummaryI18n } from './tableContentSummaries';
 import { bandTextParts } from './tableDecorationSummaries';
 import type { BandView } from './tableStyleModel';
@@ -23,7 +23,7 @@ export function textParts(
   band: BandView,
   letterSpacing: string,
   wording?: Wording,
-): readonly SummaryPart[] {
+): readonly KeyPart[] {
   return [
     ...bandTextParts(i18n, band, wording),
     ownPart('letterSpacing', letterSpacing, (value) =>

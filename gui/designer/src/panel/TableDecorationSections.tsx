@@ -15,13 +15,13 @@ import { BorderEditor } from './BorderEditor';
 import { readBorder } from './borderModel';
 import type { ItemSection } from './ItemSectionList';
 import { hasCapability, type ItemPanelProps } from './itemPanelProps';
-import { applyPanelOp } from './model';
 import { headingAt, PanelSection } from './PanelSection';
 import { TableConditionsSection } from './RowConditions';
+import { StripeFields } from './StripeFields';
 import { StyleNamesPicker } from './StyleNamesPicker';
 import { StyleSectionBody } from './StyleSectionBody';
-import { type FieldEdit, fieldEditOp } from './schema/fieldEdit';
 import { SchemaDisclosure } from './schema/SchemaDisclosure';
+import { styleEdit } from './schema/styleRows';
 import { sectionHelp } from './styleSurfaces';
 import { styleTab } from './styleTab';
 import { TableBandSections } from './TableBandSections';
@@ -29,30 +29,28 @@ import { TableStyleBody } from './TableStyleSection';
 import { closedStyle } from './tableClosedSections';
 import { controlHelp, helpText } from './tableContentSummaries';
 import { styleNamesSummary } from './tableDecorationSummaries';
-import { tableFillRow } from './tableKeyRows';
+import { stripeRows, tableFillRow, takesTableStyle } from './tableKeyRows';
 
 export function TableDecorationSections(props: ItemPanelProps) {
   const i18n = useI18n();
   const { t } = i18n;
-  const { controller, path, view, capabilities, floor, fontFamilies } = props;
+  const { controller, path, view, capabilities } = props;
   const root = useRef<HTMLDivElement>(null);
-  const styled = hasCapability(capabilities, 'table.style');
+  const styled = takesTableStyle(capabilities);
   const fill = tableFillRow(t, props);
-  const {
-    rows: { values, context },
-    sections,
-    rest,
-  } = styleTab(i18n, props);
-  const onEdit = (edit: FieldEdit) => applyPanelOp(controller, fieldEditOp(path, ['style'], edit));
+  const stripes = stripeRows(t, props);
+  const { rows, sections, rest } = styleTab(i18n, props);
+  const { values, context } = rows;
+  const onEdit = styleEdit(props, rows);
   // Asked after a click on a row, so the tab is mounted.
   const heading = (index: number) => () => headingAt(root.current as HTMLDivElement, index);
 
   const look: ItemSection = {
     id: 'table.style',
     title: t('panel.tableSection.style.title'),
-    summary: closedStyle({ i18n, read: controller.read, path, capabilities }, fill),
-    // Without `table.style` the section holds only the row of the fill, which explains
-    // itself; the presets and switches this text is about are not there.
+    summary: closedStyle({ i18n, read: controller.read, path, capabilities }, fill, stripes),
+    // Without `table.style` the section holds only rows that explain themselves; the
+    // presets and switches this text is about are not there.
     help: styled
       ? helpText(
           t('panel.tableSection.style.help'),
@@ -65,12 +63,14 @@ export function TableDecorationSections(props: ItemPanelProps) {
       <>
         <StyleSectionBody rows={fill} onEdit={onEdit} fallbackFocus={heading(0)} />
         {styled ? (
-          <TableStyleBody context={{ path, controller, capabilities, floor, fontFamilies }} />
-        ) : null}
+          <TableStyleBody context={props} />
+        ) : (
+          <StripeFields context={props} fallbackFocus={heading(0)} />
+        )}
       </>
     ),
   };
-  const looks = styled || fill.fields.length > 0 ? [look] : [];
+  const looks = styled || fill.fields.length + stripes.fields.length > 0 ? [look] : [];
   const styles = sections.map(
     ({ id, titleKey, fields, pictured, summary }, index): ItemSection => ({
       id: id === 'fill' ? 'table.border' : `table.${id}`,
@@ -108,9 +108,10 @@ export function TableDecorationSections(props: ItemPanelProps) {
           {body}
         </PanelSection>
       ))}
-      {styled ? (
-        <TableBandSections context={{ path, controller, capabilities, floor, fontFamilies }} />
-      ) : null}
+      <TableBandSections
+        context={props}
+        heading={(index) => heading(looks.length + styles.length + index)}
+      />
       <TableConditionsSection {...props} />
       <PanelSection
         id="table.styleNames"

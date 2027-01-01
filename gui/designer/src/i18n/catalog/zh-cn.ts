@@ -742,7 +742,9 @@ export const zhCn: LanguageCatalog = {
     'panel.tableSection.headerBand.title': '标题行格式',
     'panel.tableSection.headerBand.help': '仅作用于列标题行的格式。',
     'panel.tableSection.bodyBand.title': '正文行格式',
-    'panel.tableSection.bodyBand.help': '作用于数据行的格式。镶边行在「{section}」中开关。',
+    'panel.tableSection.bodyBand.help':
+      '作用于数据行的格式。镶边行在「{section}」中开关。镶边行和符合「{conditions}」规则的行可以有不同的外观。',
+    'panel.tableSection.verticalAlignHelp': '对竖排文字的单元格不起作用。',
     'panel.tableSection.band.fill': '背景 {value}',
     'panel.tableSection.band.color': '文字 {value}',
     'panel.tableSection.band.unset': '未设置',
@@ -963,7 +965,6 @@ export const zhCn: LanguageCatalog = {
     'panel.rowConditions.addsStyleNames': '具名样式 ×{count}',
     'panel.rowConditions.notBold': '不加粗',
     'panel.rowConditions.notItalic': '不用斜体',
-    'panel.rowConditions.addsOther': '其他 ×{count}',
     'border.fromStyle': '边框来自样式“{name}”',
     'border.tableNote':
       '在表格上，为所有边指定一个宽度即为单元格之间的网格线；按边分别指定则绘制为外框。',
@@ -1047,6 +1048,8 @@ export const zhCn: LanguageCatalog = {
     'panel.schema.moreSet.row': '正文行的其他设置（已设置 {n, number} 项）',
     'panel.schema.more.header': '表头行的其他设置',
     'panel.schema.moreSet.header': '表头行的其他设置（已设置 {n, number} 项）',
+    'panel.schema.more.stripe': '镶边行的其他设置',
+    'panel.schema.moreSet.stripe': '镶边行的其他设置（已设置 {n, number} 项）',
     'panel.schema.more.box': '版面的其他设置',
     'panel.schema.moreSet.box': '版面的其他设置（已设置 {n, number} 项）',
     'panel.schema.more.template': '模板的其他设置',
@@ -1056,6 +1059,8 @@ export const zhCn: LanguageCatalog = {
     'panel.schema.readOnly.sides': '四条边分别设置了边框。无法在此处更改。',
     'panel.schema.readOnly.value': '此设置的值无法在此处显示或更改。',
     'panel.schema.readOnly.where': '可以在模板文件（YAML）中编辑。',
+    'panel.schema.summary.sides': '{label}（各边分别设置）',
+    'panel.schema.summary.value': '{label}（此处无法显示）',
     'panel.schema.readOnly.noEffect': '此设置在此处不起作用。',
     'panel.schema.clear': '清除“{field}”的设置',
     'panel.schema.unsetValue': '未设置时的值：{value}',
@@ -1138,7 +1143,7 @@ export const zhCn: LanguageCatalog = {
     'panel.itemSection.opacity.help':
       '100% 为完全不透明，0% 为不可见。作用于该项目自身绘制的内容。',
     'panel.itemSection.opacity.decorationHelp':
-      '100% 为完全不透明，0% 为不可见。只作用于该项目自身的填充和边框，不影响其中的内容。',
+      '100% 为完全不透明，0% 为不可见。只作用于填充和边框，不影响其中的内容。',
     'panel.box.x': 'X',
     'panel.box.y': 'Y',
     'panel.box.w': '宽',

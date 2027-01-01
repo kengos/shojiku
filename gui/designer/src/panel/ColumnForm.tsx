@@ -2,10 +2,9 @@
 // label, binding, format, name (`id`), width, and the column's own cell styling — the column
 // identity the user just clicked, without hunting the parent table in the tree.
 //
-// The styling half is the SAME four controls the table's header and body bands
-// carry (`TableBandFields`), pointed at `columns[n].style` instead. That is the
-// per-cell layer a business form actually needs: a money column right-aligned,
-// a quantity column centred.
+// The styling half is the controls a header group has too (`TableBandFields`), pointed
+// at `columns[n].style`. That is the per-cell layer a business form actually needs: a
+// money column right-aligned, a quantity column centred.
 //
 // The row band and the table are layers under a column (`toolbar/cascade`), which
 // is what makes a bold row band show a checked Bold box here instead of an

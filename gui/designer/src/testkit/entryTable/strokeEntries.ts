@@ -2,6 +2,7 @@
 // manuscript grid's ruling and a line.
 
 import { type Entry, ITEM, itemDocument } from './entry';
+import { tableRowEntries } from './tableRowPlaces';
 
 /** A width in the style of the item in `item`, or in the one at `style` under it,
  * whose field is behind `open`. */
@@ -100,6 +101,8 @@ export const STROKE_ENTRIES: readonly Entry[] = [
     'Ruling width',
     ['borderWidth'],
   ),
+  ...tableRowEntries('borderWidth', 'Border width', { more: true }),
+  ...tableRowEntries('borderRadius', 'Corner radius', { more: true }),
   stroke(
     'LineStyle.width',
     'line',

@@ -419,14 +419,18 @@ describe('a closed section of a table', () => {
     ['Table style', 'Hide header row', 'header: { visuallyHidden: "yes" }'],
   ])('%s says as its row %s does that it cannot show %s', (title, label, written) => {
     const [closed, row] = both({ text: table(`, ${written}`) }, title, label);
-    expect(closed).toBe(UNSHOWN);
+    expect(closed?.split(' · ').at(-1)).toBe(`${label} (can't be shown here)`);
+    expect(closed).not.toContain(UNSHOWN);
     expect(row).toContain(UNSHOWN);
   });
 
   it('says so of a table drawn as one block too', () => {
     const text = nested(', keepTogether: [ true ]');
     const said = both({ text, path: NESTED }, 'When the table crosses a page', 'Do not split');
-    expect(said).toEqual([UNSHOWN, UNSHOWN]);
+    expect(said).toEqual([
+      "Does not cross pages (drawn as one block) · Do not split (can't be shown here)",
+      UNSHOWN,
+    ]);
   });
 
   it('says where the table stands, and then what its rows say', () => {

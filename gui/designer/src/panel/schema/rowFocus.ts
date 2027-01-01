@@ -7,6 +7,10 @@
 
 import { flushSync } from 'react-dom';
 
+/** What takes the focus where no row is left that could; asked once the change is
+ * drawn. */
+export type FallbackFocus = () => HTMLElement | null | undefined;
+
 /** What the values in `row` are edited with: not the `?` beside its label. */
 function controlsOf(row: Element): HTMLElement[] {
   return Array.from(row.querySelectorAll<HTMLElement>('input, select, button')).filter(
@@ -26,7 +30,7 @@ export function clearRow(
   section: HTMLElement,
   index: number,
   clear: () => void,
-  fallback: (() => HTMLElement | null | undefined) | undefined,
+  fallback: FallbackFocus | undefined,
 ): void {
   // Drawn at once: only the new rows say which control there is to focus. A row
   // that went away leaves its index to the next one. A section that went away

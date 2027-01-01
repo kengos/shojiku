@@ -20,8 +20,8 @@ export interface StyleFieldsInput {
   /** Whether the text there is vertical; `undefined` where that is not known,
    * and then every key that depends on it is listed. */
   readonly vertical: boolean | undefined;
-  /** The keys a part of the panel made for them edits. */
-  readonly special: readonly string[];
+  /** The keys a part of the panel made for them edits; none without it. */
+  readonly special?: readonly string[];
   /** The capabilities an engine must have to take a style there at all. */
   readonly needs?: readonly string[];
 }

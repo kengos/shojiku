@@ -742,7 +742,9 @@ export const zhTw: LanguageCatalog = {
     'panel.tableSection.headerBand.title': '標題列格式',
     'panel.tableSection.headerBand.help': '僅作用於欄標題列的格式。',
     'panel.tableSection.bodyBand.title': '內文列格式',
-    'panel.tableSection.bodyBand.help': '作用於資料列的格式。鑲邊列在「{section}」中開關。',
+    'panel.tableSection.bodyBand.help':
+      '作用於資料列的格式。鑲邊列在「{section}」中開關。鑲邊列和符合「{conditions}」規則的列可以有不同的外觀。',
+    'panel.tableSection.verticalAlignHelp': '對直排文字的儲存格不起作用。',
     'panel.tableSection.band.fill': '背景 {value}',
     'panel.tableSection.band.color': '文字 {value}',
     'panel.tableSection.band.unset': '未設定',
@@ -963,7 +965,6 @@ export const zhTw: LanguageCatalog = {
     'panel.rowConditions.addsStyleNames': '具名樣式 ×{count}',
     'panel.rowConditions.notBold': '不加粗',
     'panel.rowConditions.notItalic': '不用斜體',
-    'panel.rowConditions.addsOther': '其他 ×{count}',
     'border.fromStyle': '框線來自樣式「{name}」',
     'border.tableNote':
       '在表格上，為所有邊指定一個寬度即為儲存格之間的格線；依邊分別指定則繪製為外框。',
@@ -1047,6 +1048,8 @@ export const zhTw: LanguageCatalog = {
     'panel.schema.moreSet.row': '內文列的其他設定（已設定 {n, number} 項）',
     'panel.schema.more.header': '表頭列的其他設定',
     'panel.schema.moreSet.header': '表頭列的其他設定（已設定 {n, number} 項）',
+    'panel.schema.more.stripe': '鑲邊列的其他設定',
+    'panel.schema.moreSet.stripe': '鑲邊列的其他設定（已設定 {n, number} 項）',
     'panel.schema.more.box': '版面的其他設定',
     'panel.schema.moreSet.box': '版面的其他設定（已設定 {n, number} 項）',
     'panel.schema.more.template': '範本的其他設定',
@@ -1056,6 +1059,8 @@ export const zhTw: LanguageCatalog = {
     'panel.schema.readOnly.sides': '四個邊分別設定了框線。無法在此處變更。',
     'panel.schema.readOnly.value': '此設定的值無法在此處顯示或變更。',
     'panel.schema.readOnly.where': '可以在範本檔案（YAML）中編輯。',
+    'panel.schema.summary.sides': '{label}（各邊分別設定）',
+    'panel.schema.summary.value': '{label}（此處無法顯示）',
     'panel.schema.readOnly.noEffect': '此設定在此處沒有作用。',
     'panel.schema.clear': '清除「{field}」的設定',
     'panel.schema.unsetValue': '未設定時的值：{value}',
@@ -1138,7 +1143,7 @@ export const zhTw: LanguageCatalog = {
     'panel.itemSection.opacity.help':
       '100% 為完全不透明，0% 為不可見。作用於該項目自身繪製的內容。',
     'panel.itemSection.opacity.decorationHelp':
-      '100% 為完全不透明，0% 為不可見。只作用於該項目本身的填色與框線，不影響其中的內容。',
+      '100% 為完全不透明，0% 為不可見。只作用於填色與框線，不影響其中的內容。',
     'panel.box.x': 'X',
     'panel.box.y': 'Y',
     'panel.box.w': '寬',

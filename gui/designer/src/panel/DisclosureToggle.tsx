@@ -28,7 +28,7 @@ export function DisclosureToggle({
       // No preflight is imported, so a bare button keeps the browser's grey
       // face and outset border — which in dark chrome puts light text on a
       // light box. The reset is part of the control.
-      className="flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-sm text-text"
+      className="flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-left text-sm text-text"
       aria-expanded={open}
       aria-controls={bodyId}
       onClick={onToggle}
@@ -37,7 +37,7 @@ export function DisclosureToggle({
       <IconChevronDown
         size={12}
         data-collapsed={open ? undefined : ''}
-        className="text-muted transition-transform data-collapsed:-rotate-90"
+        className="shrink-0 text-muted transition-transform data-collapsed:-rotate-90"
       />
       {title}
     </button>

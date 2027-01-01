@@ -16,7 +16,7 @@ import { useI18n } from '../../i18n/context';
 import { FIELD_LABEL } from '../../ui/chrome';
 import { FieldRow, type Placed } from './FieldRow';
 import { type FieldEdit, type FieldValues, isSet, scalarText, valueAt } from './fieldEdit';
-import { clearRow } from './rowFocus';
+import { clearRow, type FallbackFocus } from './rowFocus';
 import { editedField, shows, widgetFor } from './widgets';
 import type { SchemaContext } from './widgetTypes';
 
@@ -43,7 +43,7 @@ export interface SchemaFieldsProps {
   readonly onEdit: (edit: FieldEdit) => void;
   /** What takes the focus when the last row goes away with its value, asked once
    * it is gone; without it the focus is lost. */
-  readonly fallbackFocus?: () => HTMLElement | null | undefined;
+  readonly fallbackFocus?: FallbackFocus;
 }
 
 /** The field as its row draws it, or `null` for no row: a control over the value,

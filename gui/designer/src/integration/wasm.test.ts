@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { activeText, buildSampleSet, switchVariant } from '@shojiku/designer';
-import { Editor, type Op, type SnippetValue } from '@shojiku/designer-core';
+import { Editor, type Op, type SnippetValue, surfaceFields } from '@shojiku/designer-core';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { alignOps } from '../canvas/align';
 import { reorderContext, siblingRects, typeFitsOwner } from '../canvas/dnd';
@@ -99,7 +99,7 @@ import { plainFlowCommitOps } from '../panel/spanConversion';
 import { spanCommitOps } from '../panel/spanOps';
 import { styleNamesOp } from '../panel/styleNamesOps';
 import { deleteStyleOps, renameStyleOps } from '../panel/styleRefOps';
-import { TABLE_BODY_VALIGN_CAPABILITY, TABLE_VALIGN_CAPABILITY } from '../panel/TableBandFields';
+import { TABLE_VALIGN_CAPABILITY } from '../panel/TableBandFields';
 import { readTableSettings } from '../panel/tableSettingsModel';
 import {
   addHeaderGroupOp,
@@ -4081,7 +4081,10 @@ describe('table vertical-alignment gates against the real engine', () => {
       capabilities: string[];
     };
     expect(capabilities).toContain(TABLE_VALIGN_CAPABILITY);
-    expect(capabilities).toContain(TABLE_BODY_VALIGN_CAPABILITY);
+    const body = surfaceFields({ kind: 'tableStyle', place: 'row' }, new Set());
+    const { needs = [] } = body.find(({ key }) => key === 'verticalAlign') ?? {};
+    expect(needs).toContain('table.style.verticalAlign');
+    expect(capabilities).toEqual(expect.arrayContaining([...needs]));
   });
 });
 

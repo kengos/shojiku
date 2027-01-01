@@ -30,7 +30,6 @@ defaults: { style: { fontSize: 12 } }
 `;
 const FONTS = ['noto-sans-jp', 'biz-udp-gothic'];
 const NO_EFFECT = 'This setting has no effect here.';
-const UNSHOWN = "This setting has a value that can't be shown or changed here.";
 
 const braced = (...parts: readonly string[]) => `{ ${parts.filter(Boolean).join(', ')} }`;
 const table = (style = '', more = '') =>
@@ -99,6 +98,13 @@ const rows = (root: ParentNode = document) =>
     (label) => label.textContent,
   );
 const doc = () => screen.getByTestId('doc').textContent;
+/** The keys of the table itself that are in no section: each row's style has a
+ * disclosure of the same name, inside its section. */
+const more = () =>
+  screen
+    .queryAllByRole('button', { name: /^More settings( \(|$)/ })
+    .find((button) => button.closest('[data-section]') === null);
+const openMore = () => fireEvent.click(more() as HTMLElement);
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 
 /** The controls of the section of the text of the whole table: the header row and the
@@ -150,7 +156,7 @@ it('has a row for a key the engine added, a pick writes it and × removes it', (
     'textGlow',
   ]);
   open(table());
-  press('More settings');
+  openMore();
   pick(screen.getByRole('combobox', { name: 'textGlow' }), 'soft');
   expect(doc()).toBe(source(table('textGlow: soft')));
   press('Clear textGlow');
@@ -160,9 +166,10 @@ it('has a row for a key the engine added, a pick writes it and × removes it', (
 it('moves the focus to the last section once the last of "More settings" goes', () => {
   addCatalogKey(['Style'], 'textGlow', { type: 'string' });
   open(table('textGlow: soft'));
-  press('More settings (1 set)');
+  expect(more()?.textContent).toBe('More settings (1 set)');
+  openMore();
   press('Clear textGlow');
-  expect(screen.queryByRole('button', { name: /^More settings/ })).toBeNull();
+  expect(more()).toBeUndefined();
   expect(document.activeElement?.textContent).toMatch(/^Named styles/);
 });
 
@@ -181,7 +188,7 @@ describe('the rows', () => {
     expect(rows(section('table.border'))).toEqual([]);
     expect(rows(section('table.style'))).toEqual(['Hide header row']);
     expect(rowsBelow(section('table.text'))).toEqual(['Font family']);
-    expect(screen.queryByRole('button', { name: 'More settings' })).toBeNull();
+    expect(more()).toBeUndefined();
   });
 
   it.each([
@@ -274,8 +281,12 @@ describe('the rows', () => {
         'fontSize: -5, fontWeight: heavy, textAlign: { a: 1 }, textCombineUpright: { digits: x }',
       ),
     );
-    expect(closed.get('Text (whole table)')).toBe(UNSHOWN);
-    expect(closed.get('Vertical text & line breaks')).toBe(UNSHOWN);
+    expect(closed.get('Text (whole table)')).toBe(
+      "heavy · Font size (can't be shown here) · Text alignment (can't be shown here)",
+    );
+    expect(closed.get('Vertical text & line breaks')).toBe(
+      "Horizontal in vertical (can't be shown here)",
+    );
     press('Clear Font size');
     press('Clear Weight');
     press('Clear Text alignment');

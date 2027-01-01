@@ -13,8 +13,8 @@ export function NoEffectRow({
   action,
 }: {
   readonly label: string;
-  /** The value in words; `null`: it cannot be shown. */
-  readonly words: string | null;
+  /** The value in words, or that it cannot be shown. */
+  readonly words: string;
   /** The line; that the setting has no effect here without it. */
   readonly line?: string;
   /** The button that removes the value. */
@@ -28,11 +28,7 @@ export function NoEffectRow({
       action={action}
       note={<p className="m-0 text-xs text-muted">{line ?? t('panel.schema.readOnly.noEffect')}</p>}
     >
-      {() => (
-        <span className="break-words text-sm text-text">
-          {words ?? t('panel.schema.readOnly.value')}
-        </span>
-      )}
+      {() => <span className="break-words text-sm text-text">{words}</span>}
     </PanelRow>
   );
 }

@@ -122,6 +122,16 @@ describe('the spacing section', () => {
     expect(screen.getByText(/has no effect here, so Margin: Top counts as 0/)).not.toBeNull();
   });
 
+  it('says of a side of spaces alone that it cannot be shown', () => {
+    layout(
+      flowDoc('{ type: table, data: { key: rows }, columns: [], box: { padding: { top: " " } } }'),
+    );
+    openSection('Spacing');
+    expect(screen.getByRole('group', { name: 'Padding: Top' }).textContent).toMatch(
+      /can't be shown or changed here/,
+    );
+  });
+
   it('shows the sides that do nothing on a flow-body table while they are set, with ×', () => {
     const table = (box: string) =>
       flowDoc(`{ type: table, data: { key: rows }, columns: []${box} }`);

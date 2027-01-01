@@ -133,7 +133,7 @@ describe('FrameForm via CellPanel', () => {
     draw(<PropertyPanel controller={gridDoc({ items: [] })} path={CELL} capabilities={ALL} />);
     openMore();
     fireEvent.click(screen.getByRole('button', { name: 'About Opacity' }));
-    expect(screen.getByText(/only to this item's own fill and border/)).toBeTruthy();
+    expect(screen.getByText(/only to the fill and the border/)).toBeTruthy();
   });
 
   it('withholds padding, overflow and opacity without their capabilities', () => {

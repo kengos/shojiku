@@ -360,14 +360,17 @@ definitions
   that acts in vertical text only, a value a character grid ignores, padding
   that moves nothing, and an `opacity` that fades only the fill and border.
   The decoration tab of every item, the style of
-  a frame (a repeat's cell, a card, a column's cell) and that of the circle around
-  a text are drawn from the
+  a frame (a repeat's cell, a card, a column's cell), that of the circle around
+  a text and those of a table's rows (the header row, the body rows, the banded rows and
+  each conditional rule) are drawn from the
   catalog itself: one row per style key the place takes, in the tab's sections, so
   a key the engine adds gets a row there without a change to the Designer, in
   「その他の設定」 / "More settings" when no section has it; a line has every key of
   its own style but the opacity under "Line", and the circle one list. A frame has one form without tabs:
   the common keys first (`usual` in `panel/schema/styleSections.ts`), then the
-  border, and the others in "More settings". Only the
+  border, and the others in "More settings". The styles of a table's rows are laid out
+  the same, in the section of each, but that the banded rows have all of theirs in a
+  disclosure under the switch and the swatch, which are of their color. Only the
   border of a box or of a frame keeps a control of its own, the picture, and the
   ruling of a character grid its fields on the Layout tab. A style key in the
   document that neither edits always has a row, so it can be
@@ -377,11 +380,10 @@ definitions
   while the text is vertical or the item sets it, and a value that does nothing on
   the item is offered only while the document has it. A key, and the picture of the
   border, ask for the capability the engine gives the style of the item too: `table.style`
-  on a table, `style.shapes.unified` on a rectangle, a form mark and the circle around a
+  on a table and on its rows, `style.shapes.unified` on a rectangle, a form mark and the circle around a
   text. The style of a table is what its cells start from, and the fill, which a table does
-  not draw, has its row with the table styles, where one goes to shade its rows. The header row, the body rows, the columns, the
-  header groups and the conditional rules still have controls made by hand, and what
-  those have no control for they do not show.
+  not draw, has its row with the table styles, where one goes to shade its rows. The columns and the header groups still have controls made by hand, and what those have
+  no control for they do not show.
   An item's own keys, and those of its `box`, of a table's `row` and `header`, of a header or
   footer band, of the body, of the `page`, of the template itself, of its `document` and of its
   `defaults`, each have one place (`panel/schema/keyPlaces.ts`): an editor made for them, a row in a section
@@ -432,10 +434,11 @@ definitions
   are in no other table by kind. A closed section with rows is made from them. It says
   every value that has a row, and none that has not. Words a section has of its own for
   a key are made from that key's value alone; a key without such words is named as its
-  row names it. What no row says (the picture of a border, a named style's value) may be added. Where a
-  row says that its value cannot be shown, so does the section. A section made by hand
-  (a table's header row and body rows) has no rows, and says nothing of what has no
-  field in it while it is open. The list of parts beside the document settings is no
+  row names it. What no row says (the picture of a border, a named style's value) may be added. A value
+  its row cannot show is one setting like the others, named by its label and why in a few
+  words; the sentence is the row's alone. The list of conditional
+  rules says what each adds in the same words, one chip for each setting. The list of
+  parts beside the document settings is no
   closed section: it names each part by one or two of its values, read by hand
   (`panel/docSections.ts`), and does not say all that is set there.
   A row shows a text as that very text, and not at all where its input cannot hold it,
@@ -969,7 +972,7 @@ and the frame's style), which a table column's `cell:` shares.
 
 **Every style control shows the cascade-EFFECTIVE value** (decided design
 for the toggle-state-vs-effective-style question), the toolbar first and
-now the table's band and per-column style editors too: B/I/align/family/
+now the styles of a table's rows, columns and header groups too: B/I/align/family/
 size/color reflect what the item actually renders with. The place's own
 style comes first, then its named styles (later wins), then the layers the
 engine reads next. **Which layers those are, and in what order, is the

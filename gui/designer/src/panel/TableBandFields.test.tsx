@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../i18n/context';
 import { cascadeAt } from '../testkit/cascade';
-import { bodyValignOffered, headerValignOffered, TableBandFields } from './TableBandFields';
+import { headerValignOffered, TableBandFields } from './TableBandFields';
 
 const TABLE = 'sections.body.items[0]';
 const FLOOR = { textAlign: 'left', color: '#000000', fontWeight: 'normal' };
@@ -566,11 +566,8 @@ describe('TableBandFields — type face, italic and vertical alignment', () => {
     expect(headerValignOffered([header, body])).toBe(true);
     expect(headerValignOffered([header])).toBe(true);
     expect(headerValignOffered([body])).toBe(false);
-    expect(bodyValignOffered([header, body])).toBe(true);
-    expect(bodyValignOffered([header])).toBe(false);
     // No capability list at all is the embed with no engine answer yet: offer.
     expect(headerValignOffered(undefined)).toBe(true);
-    expect(bodyValignOffered(undefined)).toBe(true);
   });
 
   it('shows the body band the table’s vertical alignment, with where it came from', () => {

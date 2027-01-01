@@ -8,7 +8,6 @@
 import type { CatalogField } from '@shojiku/designer-core';
 import { HelpHint } from '../../help/HelpHint';
 import { useI18n } from '../../i18n/context';
-import { isBySide } from '../../toolbar/styledNode';
 import { PanelRow } from '../../ui/PanelRow';
 import { hasUnsetNote, UnsetNote } from '../UnsetNote';
 import { ClearButton } from './ClearButton';
@@ -19,6 +18,7 @@ import { wideRow } from './keyPlaces';
 import { NoEffectRow } from './NoEffectRow';
 import { ReadOnlyRow } from './ReadOnlyRow';
 import { unsetValue } from './unsetValue';
+import { type Unshown, unshownOf, unshownSentence } from './unshown';
 import { valueWords } from './valueWords';
 import type { SchemaContext, Shown, Widget } from './widgetTypes';
 
@@ -32,23 +32,6 @@ export interface Placed {
   /** For a key that does nothing here, whose value can only be removed: whether its
    * row says that value (`valueWords`), or that it cannot be shown. */
   readonly noEffect?: { readonly said: boolean };
-}
-
-/** The string for a value no control here can show. The border's is only for what it
- * describes: a per-side map. */
-function unreadKey(field: CatalogField, value: unknown): string {
-  return isBySide(value, () => field.spec)
-    ? 'panel.schema.readOnly.sides'
-    : 'panel.schema.readOnly.value';
-}
-
-/** The string the row says in place of a value it cannot show; `null` where it shows
- * the value. */
-export function unshownKey({ field, widget, value, noEffect }: Placed): string | null {
-  if (noEffect !== undefined) {
-    return noEffect.said ? null : 'panel.schema.readOnly.value';
-  }
-  return widget === undefined ? unreadKey(field, value) : null;
 }
 
 export interface FieldRowProps {
@@ -68,19 +51,23 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
     value === undefined || field.required ? undefined : (
       <ClearButton field={label} onClear={onClear} />
     );
+  const unshown = unshownOf(placed);
   if (placed.noEffect) {
-    const { said } = placed.noEffect;
     return (
       <NoEffectRow
         label={label}
-        words={said ? valueWords(t, context, field, value) : null}
+        words={
+          unshown === null ? valueWords(t, context, field, value) : unshownSentence(t, unshown)
+        }
         line={context.removableNote?.(field.key)}
         action={action}
       />
     );
   }
   if (widget === undefined) {
-    return <ReadOnlyRow label={label} said={t(unreadKey(field, value))} action={action} />;
+    // There is no control only where the value cannot be shown.
+    const said = unshownSentence(t, unshown as Unshown);
+    return <ReadOnlyRow label={label} said={said} action={action} />;
   }
   const help = context.help?.(field.key);
   const shown = value === undefined ? undefined : (widget.decode(value) as Shown);

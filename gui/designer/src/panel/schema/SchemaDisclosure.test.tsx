@@ -47,6 +47,15 @@ describe('the disclosure', () => {
     expect(screen.queryByLabelText('Line-break rules')).toBeNull();
   });
 
+  it('turns its chevron by data-collapsed while it is closed', () => {
+    render(<LiveHost source={source()} fields={LISTED} section={SchemaDisclosure} />);
+    const toggle = screen.getByRole('button', { name: 'More settings' });
+    const turned = () => toggle.querySelector('svg')?.getAttribute('data-collapsed');
+    expect(turned()).toBe('');
+    fireEvent.click(toggle);
+    expect(turned()).toBeNull();
+  });
+
   it('counts the listed keys the target sets while closed, and drops the count when open', () => {
     const src = source('lineBreak: strict', 'opacity: 0.5', 'textAlign: center');
     render(<LiveHost source={src} fields={LISTED} section={SchemaDisclosure} />);

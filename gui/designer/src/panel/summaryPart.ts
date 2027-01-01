@@ -8,13 +8,14 @@ export interface SummaryPart {
   readonly key?: string;
   /** '' for nothing to say. */
   readonly words: string;
+  /** The words say that the row cannot show its value, not what it is. */
+  readonly unshown?: true;
 }
 
+/** The words of a key that has a row. */
+export type KeyPart = SummaryPart & { readonly key: string };
+
 /** The words of `key`, made from its own value alone; nothing for no value. */
-export function ownPart(
-  key: string,
-  own: string,
-  words: (own: string) => string,
-): Required<SummaryPart> {
+export function ownPart(key: string, own: string, words: (own: string) => string): KeyPart {
   return { key, words: own === '' ? '' : words(own) };
 }

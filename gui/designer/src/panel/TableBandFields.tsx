@@ -1,10 +1,7 @@
-// The controls one styled BAND of a table carries, in Google's format-toolbar
-// order: font family, size, bold, italic, text colour, background, horizontal
-// alignment and — where the engine honours it — vertical alignment. Rendered
-// over five different key paths: the header row, the body rows, one column's
-// cells (`ColumnForm`), one row-condition rule, and one header group — because
-// they are the same `Style` properties in each case; only the path the caller
-// writes to differs.
+// The controls of the style of a table's column (`ColumnForm`) and of a header
+// group (`GroupStyleFields`), in Google's format-toolbar order: font family, size,
+// bold, italic, text colour, background, horizontal alignment and — where the
+// engine honours it — vertical alignment.
 //
 // Every control shows its CASCADE-EFFECTIVE state, the format toolbar's
 // semantics rather than the item's bare own keys: a column whose row band is
@@ -16,7 +13,7 @@
 // Under a control, one line says which place in the document made a value the
 // band does not set itself, and describes the control (`BandField`). A value the
 // engine starts at has no such place, so nothing is said of it: the control shows
-// it, the header band's `#ededed` fill included.
+// it.
 //
 // Vertical alignment is offered only where the HOST says it reaches the page. A
 // cell falls back through the table's own layers for it where the engine does,
@@ -44,27 +41,14 @@ import { SwatchRow } from './ruleInputs';
 import { helpFor } from './schema/styleWords';
 
 /** The capability an engine declares when a table honours an authored
- * `verticalAlign` on `header.style`, on a header group, and on a column for its
- * own LABEL cell (its body cells read it too) — the gate on those three hosts'
- * control. Against an older engine it is withheld rather than offered on a
+ * `verticalAlign` on a header group, and on a column for its own LABEL cell (its
+ * body cells read it too) — the gate on those two hosts' control. Against an older engine it is withheld rather than offered on a
  * guess. */
 export const TABLE_VALIGN_CAPABILITY = 'table.header.style.verticalAlign';
 
-/** The capability an engine declares when a body cell falls back to a matching
- * rule, the body band and the table for its `verticalAlign` (and a label and a
- * header group to the table): the gate on the control for the body band and a
- * rule. An older engine centres a body cell unless its column says otherwise, so
- * there those two controls would change nothing. */
-export const TABLE_BODY_VALIGN_CAPABILITY = 'table.style.verticalAlign';
-
-/** Whether a header band, a column or a header group takes a vertical alignment. */
+/** Whether a column or a header group takes a vertical alignment. */
 export function headerValignOffered(capabilities: readonly string[] | undefined): boolean {
   return hasCapability(capabilities, TABLE_VALIGN_CAPABILITY);
-}
-
-/** Whether the body band or a rule takes one. */
-export function bodyValignOffered(capabilities: readonly string[] | undefined): boolean {
-  return hasCapability(capabilities, TABLE_BODY_VALIGN_CAPABILITY);
 }
 
 /** What the band's HOST decides about the control set — one bundle, so every
@@ -73,7 +57,7 @@ export interface BandFieldsHost {
   /** The host's font families, offered as the family field's suggestions. */
   readonly fontFamilies: readonly string[];
   /** Whether this host's vertical alignment reaches the page
-   * (`headerValignOffered` / `bodyValignOffered`). */
+   * (`headerValignOffered`). */
   readonly verticalAlign: boolean;
   /** Whether the type controls (family, size, bold, italic, colour) belong
    * here — false for a QR-code or image column, whose cells carry no text.
@@ -84,11 +68,9 @@ export interface BandFieldsHost {
 export interface TableBandFieldsProps {
   /** The context of the style the fields edit (`toolbar/cascade`). */
   readonly ctx: CascadeContext;
-  /** The op target path — the TABLE's for a band, the COLUMN's, the RULE
-   * entry's or the GROUP's for those. */
+  /** The op target path: the column's or the group's. */
   readonly path: string;
-  /** The key prefix under `path` this band owns: `['header', 'style']`,
-   * `['row', 'style']`, or `['style']` for a column, a rule and a group. */
+  /** The key prefix under `path` that holds the style. */
   readonly keys: readonly string[];
   readonly host: BandFieldsHost;
   readonly onOp: (op: Op | null) => void;

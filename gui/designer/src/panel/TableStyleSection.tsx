@@ -1,6 +1,6 @@
 // The table's band styling: the 「表のスタイル」 section's body (a live
-// miniature, Excel's preset gallery, the zebra switch with its stripe colour,
-// the hide-header switch). The header
+// miniature, Excel's preset gallery, the zebra switch with its stripe colour and
+// the other settings of the banded rows, the hide-header switch). The header
 // and body bands' own formatting is `TableBandBody`, over the same
 // `TableStyleContext` defined here. Ordered
 // the way the engine layers the bands (grid → header → body base → zebra → the
@@ -14,12 +14,13 @@
 // should then move by changing WHERE they are rendered and nothing else. A test
 // mounts them standalone to keep that true.
 
-import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { cascadeFor } from '../toolbar/cascade';
 import { bandFill, bandInk } from './bandInk';
 import { SwatchRow } from './ruleInputs';
 import { SectionKeyRows } from './SectionKeyRows';
+import { StripeFields } from './StripeFields';
+import type { StyleRowsProps } from './schema/styleRows';
 import { styleTarget } from './schema/styleTarget';
 import { TableMiniature, TableStyleGallery } from './TableStyleGallery';
 import { TABLE_KEY_ROWS } from './tableKeyRows';
@@ -27,20 +28,9 @@ import { gridWidthOf, readTableStyle } from './tableStyleModel';
 import { bandStyleOp, zebraToggleOp } from './tableStyleOps';
 import { matchPreset, presetOps } from './tableStylePresets';
 
-/** Everything the section needs, and nothing about where it is hosted. */
-export interface TableStyleContext {
-  /** The table item's structural path. */
-  readonly path: string;
-  readonly controller: EditorController;
-  readonly capabilities: readonly string[] | undefined;
-  /** The engine-default floor, so an unset inherited band property resolves to
-   * the value the page really carries. Optional: the section mounts standalone
-   * in tests and the floor only changes an origin LABEL, never the shown value
-   * or the op. */
-  readonly floor?: Readonly<Record<string, unknown>>;
-  /** The host's font families, the band family fields' suggestions. */
-  readonly fontFamilies: readonly string[];
-}
+/** Everything the section needs, and nothing about where it is hosted: what the rows of
+ * a style are made from, for the table. */
+export type TableStyleContext = StyleRowsProps;
 
 /** The 「Table style」 section's body. The caller gates it on `table.style`. */
 export function TableStyleBody({ context }: { readonly context: TableStyleContext }) {
@@ -99,6 +89,9 @@ export function TableStyleBody({ context }: { readonly context: TableStyleContex
           />
         </div>
       )}
+      <div className="mb-2">
+        <StripeFields context={context} />
+      </div>
       {/* The peer of the zebra switch, not a detail of the header band: both
           are table-level decisions an author looks for without opening
           anything. */}

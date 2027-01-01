@@ -322,13 +322,15 @@ describe('the decoration tab', () => {
   // The header band's is gated on a key of its own.
   it('offers vertical alignment in Body row format where the engine honours it', () => {
     const controller = draw(TABLE, {
-      capabilities: ['table.style', 'table.style.verticalAlign'],
+      capabilities: ['table.style', 'style.verticalAlign', 'table.style.verticalAlign'],
     });
     styleTab();
     const toggleButton = screen.getByRole('button', { name: 'Body row format' });
     fireEvent.click(toggleButton);
     const section = toggleButton.closest('[data-section]') as HTMLElement;
-    fireEvent.click(within(section).getByRole('radio', { name: 'Top' }));
+    fireEvent.change(within(section).getByRole('combobox', { name: 'Vertical alignment' }), {
+      target: { value: 'top' },
+    });
     expect(controller.apply).toHaveBeenCalledWith({
       op: 'setScalar',
       path: PATH,
@@ -343,7 +345,7 @@ describe('the decoration tab', () => {
     const toggleButton = screen.getByRole('button', { name: 'Body row format' });
     fireEvent.click(toggleButton);
     const section = toggleButton.closest('[data-section]') as HTMLElement;
-    expect(within(section).queryByRole('group', { name: 'Vertical alignment' })).toBeNull();
+    expect(within(section).queryByRole('combobox', { name: 'Vertical alignment' })).toBeNull();
   });
 
   it('summarises an authored vertical alignment in both closed sections', () => {
@@ -374,7 +376,7 @@ describe('the decoration tab', () => {
     ['Header row format', 'Formatting for the row of column labels only.'],
     [
       'Body row format',
-      'Formatting for the data rows. Banded rows are switched on in "Table style".',
+      'Formatting for the data rows. Banded rows are switched on in "Table style". Banded rows and the rules under "Conditional formatting" can give some of the rows another look.',
     ],
   ])('explains %s', (title, words) => {
     draw();

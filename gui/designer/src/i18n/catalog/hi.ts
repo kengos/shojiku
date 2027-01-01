@@ -569,7 +569,8 @@ export const hi: LanguageCatalog = {
     'panel.tableSection.headerBand.help': 'केवल स्तंभ-नामों की पंक्ति का स्वरूप।',
     'panel.tableSection.bodyBand.title': 'मुख्य पंक्तियों का स्वरूप',
     'panel.tableSection.bodyBand.help':
-      'डेटा पंक्तियों का स्वरूप। "एक पंक्ति छोड़कर रंग" "{section}" में चालू होता है।',
+      'डेटा पंक्तियों का स्वरूप। "एक पंक्ति छोड़कर रंग" "{section}" में चालू होता है। धारीदार पंक्तियाँ और "{conditions}" के नियमों से मेल खाने वाली पंक्तियाँ अलग दिख सकती हैं।',
+    'panel.tableSection.verticalAlignHelp': 'जिन सेलों में पाठ ऊपर से नीचे चलता है उनमें इसका असर नहीं होता।',
     'panel.tableSection.band.fill': 'पृष्ठभूमि {value}',
     'panel.tableSection.band.color': 'पाठ {value}',
     'panel.tableSection.band.unset': 'सेट नहीं',
@@ -792,7 +793,6 @@ export const hi: LanguageCatalog = {
     'panel.rowConditions.addsStyleNames': 'नामित शैली ×{count}',
     'panel.rowConditions.notBold': 'गाढ़ा नहीं',
     'panel.rowConditions.notItalic': 'इटैलिक नहीं',
-    'panel.rowConditions.addsOther': 'अन्य ×{count}',
     'border.fromStyle': 'बॉर्डर स्टाइल "{name}" से',
     'border.tableNote':
       'तालिका पर, सभी किनारों के लिए एक चौड़ाई सेलों के बीच की ग्रिड होती है; हर किनारे के लिए अलग सेटिंग बाहरी फ़्रेम बनाती है।',
@@ -878,6 +878,8 @@ export const hi: LanguageCatalog = {
     'panel.schema.moreSet.row': 'मुख्य पंक्तियों की अन्य सेटिंग्स ({n, number} सेट)',
     'panel.schema.more.header': 'शीर्ष पंक्ति की अन्य सेटिंग्स',
     'panel.schema.moreSet.header': 'शीर्ष पंक्ति की अन्य सेटिंग्स ({n, number} सेट)',
+    'panel.schema.more.stripe': 'धारीदार पंक्तियों की अन्य सेटिंग्स',
+    'panel.schema.moreSet.stripe': 'धारीदार पंक्तियों की अन्य सेटिंग्स ({n, number} सेट)',
     'panel.schema.more.box': 'लेआउट की अन्य सेटिंग्स',
     'panel.schema.moreSet.box': 'लेआउट की अन्य सेटिंग्स ({n, number} सेट)',
     'panel.schema.more.template': 'टेम्पलेट की अन्य सेटिंग्स',
@@ -888,6 +890,8 @@ export const hi: LanguageCatalog = {
     'panel.schema.readOnly.value':
       'इस सेटिंग में ऐसा मान है जिसे यहाँ न दिखाया जा सकता है, न बदला जा सकता है।',
     'panel.schema.readOnly.where': 'आप इसे टेम्पलेट फ़ाइल (YAML) में संपादित कर सकते हैं।',
+    'panel.schema.summary.sides': '{label} (हर किनारे का अलग)',
+    'panel.schema.summary.value': '{label} (यहाँ दिखाया नहीं जा सकता)',
     'panel.schema.readOnly.noEffect': 'इस सेटिंग का यहाँ कोई असर नहीं होता।',
     'panel.schema.clear': '“{field}” की सेटिंग हटाएँ',
     'panel.schema.unsetValue': 'सेट न होने पर मान: {value}',
@@ -974,7 +978,7 @@ export const hi: LanguageCatalog = {
     'panel.itemSection.opacity.help':
       '100% पूरी तरह अपारदर्शी, 0% अदृश्य। यह आइटम स्वयं जो बनाता है उस पर लागू होता है।',
     'panel.itemSection.opacity.decorationHelp':
-      '100% पूरी तरह अपारदर्शी, 0% अदृश्य। केवल इस आइटम की अपनी भराई और बॉर्डर पर लागू होता है — अंदर की सामग्री पर नहीं।',
+      '100% पूरी तरह अपारदर्शी, 0% अदृश्य। केवल भराई और बॉर्डर पर लागू होता है — अंदर की सामग्री पर नहीं।',
     'panel.box.x': 'X',
     'panel.box.y': 'Y',
     'panel.box.w': 'चौड़ाई',

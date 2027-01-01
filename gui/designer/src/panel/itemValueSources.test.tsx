@@ -388,14 +388,13 @@ describe('a control whose key goes from unset to set and back', () => {
     holds(weight);
   });
 
-  it('keeps a control of a table', () => {
-    open(
-      doc(
-        '{ type: table, data: { key: rows }, columns: [{ label: A, data: { key: a } }] }',
-        'defaults:\n  style: { fontWeight: bold }\n',
-      ),
+  it('keeps a control of a column', () => {
+    const text = doc(
+      '{ type: table, data: { key: rows }, columns: [{ label: A, data: { key: a } }] }',
+      'defaults:\n  style: { fontWeight: bold }\n',
     );
-    const bold = screen.getAllByRole('checkbox', { name: 'Bold' })[0];
+    render(<Panel text={text} path={`${FIRST}.columns[0]`} />);
+    const bold = screen.getByRole('checkbox', { name: 'Bold' });
     expect(described(bold)).toBe('From document defaults');
     bold.focus();
     fireEvent.click(bold);

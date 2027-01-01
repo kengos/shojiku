@@ -3,7 +3,7 @@
 // follow: what a field states while unset, and which pick is written as nothing.
 
 import { Editor, type StyleSurface } from '@shojiku/designer-core';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type EditorController, useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
@@ -199,15 +199,17 @@ describe('a value an item type starts at on its own', () => {
   });
 
   it.each([
-    ['Middle', {}],
-    ['Bottom', { verticalAlign: 'bottom' }],
-  ])('checks %s for a table’s cells', (word, item) => {
-    release.item = item;
+    ['header row', 'TableHeaderSpec', 'table.headerBand'],
+    ['body rows', 'RowSpec', 'table.bodyBand'],
+  ])('is said of a table’s %s', (_, shape, section) => {
+    const overrides = { verticalAlign: 'bottom' };
+    releaseCatalog(shapeKey(shape, 'style'), 'x-shojiku-initial-overrides', overrides);
     open('{ type: table, data: { key: rows }, columns: [{ key: a, header: A }] }', 'Style');
-    const checked = screen
-      .getAllByRole('group', { name: 'Vertical alignment' })
-      .map((group) => within(group).getByRole('radio', { checked: true }).closest('label'));
-    expect(checked.map((label) => label?.textContent)).toContain(word);
+    const selects = screen.getAllByRole<HTMLSelectElement>('combobox', {
+      name: 'Vertical alignment',
+    });
+    const [select] = selects.filter((one) => one.closest(`[data-section="${section}"]`) !== null);
+    expect(select.options[0].textContent).toBe('Bottom (not set)');
   });
 });
 

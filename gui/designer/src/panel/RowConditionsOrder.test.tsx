@@ -38,7 +38,7 @@ function Live({ keys, external }: { keys: readonly string[]; external?: Op }) {
         controller={controller}
         entries={readRawEntries(controller.read, TABLE)}
         options={OPTIONS}
-        host={{ fontFamilies: [], params: '', dataKey: 'rows', verticalAlign: false }}
+        host={{ fontFamilies: [], params: '', dataKey: 'rows' }}
       />
       <button type="button" onClick={() => controller.undo()}>
         test-undo

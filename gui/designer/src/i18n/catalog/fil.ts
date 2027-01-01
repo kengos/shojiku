@@ -601,7 +601,9 @@ export const fil: LanguageCatalog = {
     'panel.tableSection.headerBand.help': 'Pormat para lamang sa hanay ng mga column label.',
     'panel.tableSection.bodyBand.title': 'Pormat ng mga hanay ng katawan',
     'panel.tableSection.bodyBand.help':
-      'Pormat para sa mga hanay ng data. Ang salit-salit na kulay ng hanay ay binubuksan sa "{section}".',
+      'Pormat para sa mga hanay ng data. Ang salit-salit na kulay ng hanay ay binubuksan sa "{section}". Maaaring iba ang hitsura ng mga salit-salit na hanay at ng mga hanay na tugma sa panuntunan sa "{conditions}".',
+    'panel.tableSection.verticalAlignHelp':
+      'Walang epekto ito sa mga cell na patayo ang takbo ng teksto.',
     'panel.tableSection.band.fill': 'Background {value}',
     'panel.tableSection.band.color': 'Teksto {value}',
     'panel.tableSection.band.unset': 'Hindi nakatakda',
@@ -832,7 +834,6 @@ export const fil: LanguageCatalog = {
     'panel.rowConditions.addsStyleNames': 'Named style ×{count}',
     'panel.rowConditions.notBold': 'Hindi bold',
     'panel.rowConditions.notItalic': 'Hindi italic',
-    'panel.rowConditions.addsOther': 'Iba pa ×{count}',
     'border.fromStyle': 'Border mula sa style na "{name}"',
     'border.tableNote':
       'Sa talahanayan, ang iisang lapad para sa lahat ng gilid ang grid sa pagitan ng mga cell; ang setting bawat gilid ay gumuguhit ng panlabas na frame.',
@@ -919,6 +920,9 @@ export const fil: LanguageCatalog = {
     'panel.schema.moreSet.row': 'Iba pang setting ng mga hanay ng katawan ({n, number} nakatakda)',
     'panel.schema.more.header': 'Iba pang setting ng header na hanay',
     'panel.schema.moreSet.header': 'Iba pang setting ng header na hanay ({n, number} nakatakda)',
+    'panel.schema.more.stripe': 'Iba pang setting ng mga salit-salit na hanay',
+    'panel.schema.moreSet.stripe':
+      'Iba pang setting ng mga salit-salit na hanay ({n, number} nakatakda)',
     'panel.schema.more.box': 'Iba pang setting ng layout',
     'panel.schema.moreSet.box': 'Iba pang setting ng layout ({n, number} nakatakda)',
     'panel.schema.more.template': 'Iba pang setting ng template',
@@ -929,6 +933,8 @@ export const fil: LanguageCatalog = {
     'panel.schema.readOnly.value':
       'May value ang setting na ito na hindi maipapakita o mababago rito.',
     'panel.schema.readOnly.where': 'Maaari itong i-edit sa template file (YAML).',
+    'panel.schema.summary.sides': '{label} (iba-iba bawat gilid)',
+    'panel.schema.summary.value': '{label} (hindi maipapakita rito)',
     'panel.schema.readOnly.noEffect': 'Walang epekto ang setting na ito rito.',
     'panel.schema.clear': 'Alisin ang setting na “{field}”',
     'panel.schema.unsetValue': 'Halaga kapag hindi nakatakda: {value}',
@@ -1019,7 +1025,7 @@ export const fil: LanguageCatalog = {
     'panel.itemSection.opacity.help':
       '100% ay buo ang opacity, 0% ay hindi nakikita. Para sa iginuguhit mismo ng item na ito.',
     'panel.itemSection.opacity.decorationHelp':
-      '100% ay buo ang opacity, 0% ay hindi nakikita. Sa sariling fill at border lang ng item na ito — hindi sa laman nito.',
+      '100% ay buo ang opacity, 0% ay hindi nakikita. Para sa fill at border lang — hindi sa laman.',
     'panel.box.x': 'X',
     'panel.box.y': 'Y',
     'panel.box.w': 'Lapad',

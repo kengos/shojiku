@@ -5,10 +5,9 @@
 import { effectiveValueIn } from '../toolbar/effective';
 import { borderEditorKeys, hasBorderBox } from './borderTypes';
 import { RULING_KEYS } from './charGridInk';
-import { supports } from './engineSupport';
 import type { ItemPanelProps } from './itemPanelProps';
 import type { OfferedField } from './schema/fieldOffer';
-import { placeNeeds, type StyleRows, styleRows } from './schema/styleRows';
+import { type StyleRows, styleRows, takesStyle } from './schema/styleRows';
 import { type StyleSectionId, sectionsFor, sectionsOf } from './schema/styleSections';
 import { styleSectionSummary } from './styleSectionSummary';
 import type { SummaryI18n } from './tableContentSummaries';
@@ -48,8 +47,9 @@ function specialKeys(type: string, picture: readonly string[]): readonly string[
  * without a border box, and with an engine that has no border or takes no `style` on the
  * item. */
 function pictureKeys(type: string, capabilities: readonly string[] | undefined): readonly string[] {
-  const needs = placeNeeds({ kind: 'itemStyle', type }) ?? [];
-  return supports(capabilities, needs) && hasBorderBox(type) ? borderEditorKeys(capabilities) : [];
+  return takesStyle({ kind: 'itemStyle', type }, capabilities) && hasBorderBox(type)
+    ? borderEditorKeys(capabilities)
+    : [];
 }
 
 export function styleTab(

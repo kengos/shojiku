@@ -243,8 +243,10 @@ describe('a container', () => {
 
   it('says closed what its rows say of a value none of them can show', () => {
     const closed = open(container('fontSize: -5, overflow: [ hidden ]'));
-    const said = "This setting has a value that can't be shown or changed here.";
-    expect([closed[0][1], closed[2][1]]).toEqual([said, said]);
+    expect([closed[0][1], closed[2][1]]).toEqual([
+      "Font size (can't be shown here)",
+      "Content overflow (can't be shown here)",
+    ]);
     press('Clear Font size');
     press('Clear Content overflow');
     expect(doc()).toBe(source(container()));
@@ -271,7 +273,7 @@ describe('a container', () => {
     ['Text', /Items placed inside it use these settings/],
     ['Vertical text & line breaks', /apply to the text inside this container/],
     ['Overflow', /items that stick out of the container/],
-    ['Opacity', /only to this item's own fill and border/],
+    ['Opacity', /only to the fill and the border/],
   ])('explains %s', (section, words) => {
     open(container());
     press(`About ${section}`);
@@ -434,7 +436,7 @@ describe.each(FRAMES)('%s', (_, item, path) => {
     draw();
     press('More settings');
     press('About Opacity');
-    expect(screen.getByText(/only to this item's own fill and border/)).toBeTruthy();
+    expect(screen.getByText(/only to the fill and the border/)).toBeTruthy();
     press('Rounded corners');
     expect(screen.getByText(/Rounds the corners/)).toBeTruthy();
   });
