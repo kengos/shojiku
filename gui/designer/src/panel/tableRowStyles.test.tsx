@@ -239,7 +239,9 @@ describe.each(PLACES)('the style of %s', (place) => {
     press('About Opacity', root);
     // That of the header row is of its text too.
     const faded =
-      place === 'header' ? 'to what this item draws' : 'only to the fill and the border';
+      place === 'header'
+        ? 'to the fill and the border, and to the text'
+        : 'only to the fill and the border';
     expect(screen.getByText(new RegExp(`Applies ${faded}`))).not.toBeNull();
     press('Clear Opacity', root);
     expect(root.contains(document.activeElement)).toBe(true);
@@ -321,9 +323,7 @@ describe('the rows', () => {
       // No other row says it: of them only the opacity has such a `?`.
       expect(helpOfRows(root)).toEqual(['About Vertical alignment', 'About Opacity']);
       press('About Vertical alignment', root);
-      expect(
-        screen.getByText('It has no effect in cells whose text runs vertically.'),
-      ).not.toBeNull();
+      expect(screen.getByText('It has no effect on text that runs vertically.')).not.toBeNull();
       fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
     }
     expect(

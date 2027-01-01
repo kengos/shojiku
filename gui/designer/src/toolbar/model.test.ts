@@ -163,7 +163,7 @@ describe('the toolbar builders delegate to the shared wire', () => {
 
   it('aims colorOp at the key it is given', () => {
     expect(colorOp(P, 'backgroundColor', eff, '#c00000')).toEqual(
-      comboWire(P, ['style', 'backgroundColor'], eff, '#c00000', false),
+      comboWire(P, ['style', 'backgroundColor'], eff, '#c00000'),
     );
   });
 });

@@ -52,7 +52,7 @@ sections:
 const sizeAfter = (...layers: string[]) => {
   order.layers.splice(0, order.layers.length, ...layers);
   render(<Panel />);
-  return screen.getByLabelText<HTMLInputElement>('Font size').value;
+  return screen.getByLabelText<HTMLInputElement>('Font size').placeholder;
 };
 
 afterEach(() => {

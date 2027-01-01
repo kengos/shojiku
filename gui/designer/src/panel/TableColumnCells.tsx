@@ -1,6 +1,6 @@
 // The column sheet's cell parts: the row-heading cell, the placeholder cell a
 // `cell:`/unbound column shows, the two raw-input cells (label, width), and the
-// per-column alignment ROW — the SHARED `AlignSegment` over each column's
+// per-column alignment ROW — an `AlignSegment` over each column's
 // cascade-effective value, one control wherever a `textAlign` is picked. The row
 // lives here rather than in the sheet because the sheet is the grid layout and
 // nothing else, and because resolving a cascade per column would not fit its
@@ -12,7 +12,7 @@ import type { Op } from '@shojiku/designer-core';
 import type { EffectiveValue } from '../toolbar/effective';
 import { alignWire, shownAlign } from '../toolbar/wire';
 import { IconGrip } from '../ui/icons';
-import { AlignSegment } from './bandFieldParts';
+import { AlignSegment } from './AlignSegment';
 import type { ColumnRow } from './columnsModel';
 import type { ColumnHeaderDrag } from './useColumnHeaderDrag';
 

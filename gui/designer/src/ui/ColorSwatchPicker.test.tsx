@@ -264,17 +264,4 @@ describe('the chip’s contrast ring', () => {
       restore();
     }
   });
-
-  it('describes its trigger when given an id, without touching the NAME', () => {
-    draw({ describedBy: 'source-line' });
-    const trigger = screen.getByRole('button', { name: 'Fill' });
-    expect(trigger.getAttribute('aria-describedby')).toBe('source-line');
-  });
-
-  it('leaves aria-describedby off when no hint is given', () => {
-    draw();
-    expect(
-      screen.getByRole('button', { name: 'Fill' }).getAttribute('aria-describedby'),
-    ).toBeNull();
-  });
 });

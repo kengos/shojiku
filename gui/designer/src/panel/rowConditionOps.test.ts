@@ -238,7 +238,6 @@ describe('over a real document', () => {
         ...eff,
       },
       raw,
-      false,
     );
   }
 

@@ -35,10 +35,9 @@ export interface CellPanelProps {
   readonly floor?: Readonly<Record<string, unknown>>;
   /** Select another node (a frame's way back to its owner). */
   readonly onSelectPath?: (path: string) => void;
-  /** Open the document settings that own a value of a frame's style. */
+  /** Open the document settings that own a value of a style. */
   readonly onNavigateDefaults?: (section: DefaultsSection) => void;
-  /** The host's font families (a frame's style, and a column's and a
-   * group's format fields). */
+  /** The host's font families (the style of a frame, a column and a group). */
   readonly fontFamilies: readonly string[];
 }
 
@@ -77,6 +76,7 @@ export function CellPanel({
         formatCatalog={formatCatalog}
         floor={floor}
         onSelectPath={onSelectPath}
+        onNavigateDefaults={onNavigateDefaults}
         fontFamilies={fontFamilies}
       />
     );
@@ -97,7 +97,7 @@ export function CellPanel({
           group={group}
           groups={rows}
           onSelectPath={onSelectPath}
-          host={{ fontFamilies, capabilities, floor }}
+          host={{ fontFamilies, capabilities, floor, onNavigateDefaults }}
         />
       );
     }

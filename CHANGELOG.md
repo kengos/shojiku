@@ -1034,6 +1034,26 @@ platform binaries.
   weight, the style or the background has no row. With one that does not list
   `table.style`, what the file sets for these rows now has its value and ×, and a rule no
   longer offers the presets, the settings and the named styles.
+- **The style of a table's column and of a header group in the Designer has one row per
+  setting too,** with the same names, × and ▲▼. What the column holds decides which: a
+  column of text and a header group have all of a text's, a column with placed items
+  those its items start from, and a column of QR codes or images its alignments,
+  background, border, corner radius and opacity. The line height, the letter spacing,
+  the settings for vertical text and line breaks, the underline, the text overflow, the
+  border, the corner radius and the opacity are new there, behind "More settings" where
+  they are less usual. Bold, italic and the two alignments are lists; what is picked
+  there is written, also where the column has that value anyway, and × removes it. A
+  font or a size that is not set is shown in gray, and the line that says which style or
+  document default a value comes from opens it. A font size that is no length, 0,
+  negative or over 1000 pt is no longer written to the file, and ▲▼ keep every decimal.
+  A setting the engine adds gets a row. One in the file that has no effect there, such
+  as a font size on a column of images, used to be invisible; it now shows its value,
+  and × removes it. That an alignment is for the column's header label only is now in
+  its "?". With an engine that does not list `style.fontWeight`, `style.fontStyle` or
+  `style.backgroundColor`, the weight, the style or the background has no row. With one
+  that lists `table.style` but not `table.headerGroups.style.fill`, a header group now
+  has the settings of its text, and still no background and no border. The "?" of the
+  opacity of a header row no longer says "this item".
 - **The rows and the border picture of the Style tab in the Designer ask for
   `style.shapes.unified` on a rectangle, an ellipse, a checkbox and the circle around a
   text.** An engine without it takes no `style` there: a setting in the file shows its

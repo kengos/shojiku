@@ -4,7 +4,6 @@ import { type Entry, ITEM, itemDocument } from './entry';
 import { tableRowEntries } from './tableRowPlaces';
 
 const TEXT = itemDocument('{ type: text, text: a }');
-const COLUMN = `${ITEM}.columns[0]`;
 
 /** The places that write both keys. The named style's form writes on save. */
 const both = (
@@ -64,15 +63,6 @@ const sizes: readonly Entry[] = [
     select: ITEM,
     input: 'Font size',
     at: { path: ITEM, keys: ['style', 'fontSize'] },
-  },
-  {
-    key: 'Style.fontSize',
-    field: 'table band',
-    screen: 'panel',
-    document: itemDocument('{ type: table, data: { key: rows }, columns: [{ label: a }] }'),
-    select: COLUMN,
-    input: 'Font size',
-    at: { path: COLUMN, keys: ['style', 'fontSize'] },
   },
   {
     key: 'Style.fontSize',

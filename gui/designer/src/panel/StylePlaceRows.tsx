@@ -9,9 +9,8 @@ import type { FieldEdit } from './schema/fieldEdit';
 import { type FallbackFocus, firstControl } from './schema/rowFocus';
 import { SchemaDisclosure } from './schema/SchemaDisclosure';
 import { SchemaFields } from './schema/SchemaFields';
-import type { StyleRowList } from './schema/styleRowList';
 import { usualFirst } from './schema/styleSections';
-import { withPlaceHelp } from './schema/styleWords';
+import { type WordedStyle, withPlaceHelp } from './schema/styleWords';
 
 export function StylePlaceRows({
   place,
@@ -19,7 +18,7 @@ export function StylePlaceRows({
   onEdit,
   fallbackFocus,
 }: {
-  readonly place: StyleRowList;
+  readonly place: WordedStyle;
   /** The picture of the border; none for a place without it. */
   readonly picture?: ReactNode;
   readonly onEdit: (edit: FieldEdit) => void;

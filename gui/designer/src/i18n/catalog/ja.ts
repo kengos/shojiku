@@ -839,7 +839,7 @@ export const ja: LanguageCatalog = {
     'panel.tableSection.bodyBand.title': '本文行の書式',
     'panel.tableSection.bodyBand.help':
       'データの行に効く書式です。縞模様は「{section}」で切り替えます。縞の行と「{conditions}」のルールに当てはまる行は、別の見た目にできます。',
-    'panel.tableSection.verticalAlignHelp': '縦書きのセルでは効きません。',
+    'panel.tableSection.verticalAlignHelp': '縦書きの文字には効きません。',
     'panel.tableSection.band.fill': '背景 {value}',
     'panel.tableSection.band.color': '文字 {value}',
     'panel.tableSection.band.unset': '指定なし',
@@ -960,7 +960,6 @@ export const ja: LanguageCatalog = {
     'panel.rowConditions.whenOn': '{field} が「はい」のとき',
     'panel.rowConditions.field': '対象フィールド',
     'panel.rowConditions.value': '値が次のとき',
-    'panel.field.bold': '太字',
     'panel.tableStyle.title': '表のスタイル',
     'panel.tableStyle.preview': '表の帯のプレビュー',
     'panel.tableStyle.zebra': '縞模様（行）',
@@ -989,8 +988,7 @@ export const ja: LanguageCatalog = {
       '1 行分のセルに要素を自由に並べると、全行に同じ配置で繰り返されます。各要素にはその行の値が入ります。',
     'panel.column.placeholderHintQr':
       '値が空の行には、読み取るとこの文字になるQRコードを印字します。この文字自体は印字されません。',
-    'panel.column.styleHintDrawn':
-      'QRコード・画像はセルの中央に描かれます。{background}はセルに、{textAlign}と{verticalAlign}はこの列の見出しラベルに効きます。',
+    'panel.column.styleHintDrawn': 'QRコード・画像はセルの中央に描かれます。',
     'panel.column.kindConfirm.title': '列「{label}」を{kind}に切り替えますか？',
     'panel.column.kindConfirm.titleUnnamed': 'この列を{kind}に切り替えますか？',
     'panel.column.kindConfirm.body': 'セルに置いた要素（{kinds}）はすべて削除されます。',
@@ -1014,8 +1012,6 @@ export const ja: LanguageCatalog = {
     'panel.qr.ec.high': 'H：高（約30%）',
     'panel.column.kindConfirm.kindCount': '{kind} {n} 個',
     'panel.column.kindConfirm.otherKind': 'その他',
-    'panel.column.styleHintDrawnNoValign':
-      'QRコード・画像はセルの中央に描かれます。{background}はセルに、{textAlign}はこの列の見出しラベルに効きます。',
     'panel.column.placeholderQr': '空欄時のQRコードの中身',
     'panel.column.kindTag': '種類：{kind}',
     'panel.column.kindFor': '列「{label}」の種類',
@@ -1023,7 +1019,8 @@ export const ja: LanguageCatalog = {
     'panel.column.styleHint':
       'この列の本文セルに適用されます。文字配置は、この列の見出しラベルにもヘッダー行より優先して効きます。',
     'panel.column.styleHintCell':
-      'この列のセルの中身に適用されます。{textAlign}はこの列の見出しラベルにも効き、{verticalAlign}は見出しラベルだけに効きます。',
+      'この列のセルの中身に適用されます。{textAlign}はこの列の見出しラベルにも効きます。',
+    'panel.column.labelOnly': 'この列の見出しラベルだけに効きます。',
     'panel.rowConditions.remove': 'このルールを削除',
     'panel.rowConditions.moveUp': 'ルールを上へ移動',
     'panel.rowConditions.moveDown': 'ルールを下へ移動',
@@ -1032,7 +1029,6 @@ export const ja: LanguageCatalog = {
     'panel.rowConditions.overCap':
       '適用されません：使われるのは、リストの下から {max} 件のルールだけです。下へ移動するか、ルールを削除してください。',
     'panel.rowConditions.atCap': 'ルールは {max} 件までです。追加するには削除してください。',
-    'panel.field.italic': '斜体',
     'panel.field.verticalAlign': '縦位置',
     'style.value.verticalAlign.top': '上',
     'style.value.verticalAlign.middle': '中央',
@@ -1248,6 +1244,8 @@ export const ja: LanguageCatalog = {
       '枠線の色は、チェックの印の色にもなります。枠線の太さが 0 のときも同じです。',
     'panel.itemSection.opacity.help':
       '100% で不透明、0% で見えなくなります。この項目自身が描くものに効きます。',
+    'panel.itemSection.opacity.partHelp':
+      '100% で不透明、0% で見えなくなります。塗りと枠線、文字や画像に効きます。',
     'panel.itemSection.opacity.decorationHelp':
       '100% で不透明、0% で見えなくなります。塗りと枠線だけに効き、中身には効きません。',
     'panel.box.x': 'X',

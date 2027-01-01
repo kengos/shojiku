@@ -7,7 +7,8 @@
 // is on the screen. The words are Japanese: a spelling of the file is then seen by its
 // letters.
 //
-// The style of a frame has no closed section, only a disclosure that counts its keys.
+// The style of a frame, a column and a header group has no closed section, only a
+// disclosure that counts its keys.
 
 import {
   type CatalogField,
@@ -35,6 +36,7 @@ import { COMPOSITES } from './schema/composites';
 import { type KeyRowChoice, type KeyRowList, keyRowList } from './schema/keyRowList';
 import { SchemaFields } from './schema/SchemaFields';
 import { type StyleRows, styleRows } from './schema/styleRows';
+import { wholeStyleParts } from './styleSectionSummary';
 import { styleTab } from './styleTab';
 import {
   type ClosedTable,
@@ -663,7 +665,7 @@ describe('a section of a table', () => {
   );
 });
 
-describe('the style of the rows of a table', () => {
+describe('the style of a part of a table', () => {
   // One section has all of its keys, so a value is said with its label where its words
   // alone would not tell which key it is of.
   const LABELLED = ['opacity', 'textCombineUpright'];
@@ -684,6 +686,18 @@ describe('the style of the rows of a table', () => {
     (name: 'header' | 'row') =>
     (node: object, capabilities?: readonly string[]): StyleRows =>
       styleRows(i18n.t, props(node, capabilities), { part: name });
+  /** The rows of the first entry of `list`, one of the lists of the table `node`. */
+  function entryRows(
+    list: 'columns' | 'headerGroups',
+    node: object,
+    capabilities?: readonly string[],
+  ): StyleRows {
+    const path = `${ITEM}.${list}[0]`;
+    const [entry] = (node as Readonly<Record<string, readonly object[]>>)[list];
+    const read: ReadFn = (at) => (at === path ? entry : readOf(node)(at));
+    const controller = { read } as EditorController;
+    return styleRows(i18n.t, { ...props(node, capabilities), controller, path }, {});
+  }
   const NO_FILL: KeyRowList = {
     fields: [],
     values: {},
@@ -711,6 +725,24 @@ describe('the style of the rows of a table', () => {
           .replace(/^(標準|縞模様|カスタム)・/, '')
           .replace(/^縞模様（行）：/, ''),
     ],
+    ...(
+      [
+        ['a column of text', 'columns', {}],
+        ['a column of cells', 'columns', { cell: { items: [] } }],
+        ['a column of QR codes', 'columns', { type: 'qr_code' }],
+        ['a column of images', 'columns', { type: 'image' }],
+        ['a header group', 'headerGroups', {}],
+      ] as const
+    ).map(
+      ([place, list, entry]): RowsPlace => [
+        place,
+        (style) => ({ type: 'table', [list]: [{ ...entry, style }] }),
+        (node, capabilities) => entryRows(list, node, capabilities),
+        // These have no closed section, only a disclosure that counts. What the words of
+        // one would be is made for any place, so it is held to the rows here too.
+        (_table, rows) => closedSummary(i18n, [rows], wholeStyleParts(i18n, rows), ''),
+      ],
+    ),
   ];
 
   /** One value of one key, as its row is drawn, and what is said of it in words. */

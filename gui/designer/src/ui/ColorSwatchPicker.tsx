@@ -16,9 +16,6 @@ import { TipBubble } from './TipBubble';
 export interface ColorSwatchPickerProps {
   /** The trigger's accessible name. */
   readonly label: string;
-  /** The id of an element describing the trigger — such as the line
-   * that says where its color comes from. Not part of the name. */
-  readonly describedBy?: string;
   /** The effective color (`''` = unset — the chip renders the paper token). */
   readonly value: string;
   /** Commit a chosen color; `''` clears (reverts to the cascade/default). */
@@ -39,7 +36,6 @@ export interface ColorSwatchPickerProps {
 
 export function ColorSwatchPicker({
   label,
-  describedBy,
   value,
   onCommit,
   triggerClassName,
@@ -80,7 +76,6 @@ export function ColorSwatchPicker({
         // `aria-label` here — that would serve a screen reader while leaving the
         // sighted reader this was asked for with exactly what they have now.
         aria-label={label}
-        aria-describedby={describedBy}
         onClick={() => setOpen((v) => !v)}
       >
         <span

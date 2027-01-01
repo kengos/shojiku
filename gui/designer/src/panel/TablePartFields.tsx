@@ -1,6 +1,6 @@
 // The rows of the style of one part of a table that is no item: its header row, its body
-// rows, its banded rows, a conditional rule. Which keys it takes, whether this engine
-// does, and what a key that is not set follows are answered for the place
+// rows, a conditional rule, a column, a header group. Which keys it takes, whether this
+// engine does, and what a key that is not set follows are answered for the place
 // (`schema/styleRows.ts`); this only writes the edits where the style is.
 
 import { useI18n } from '../i18n/context';

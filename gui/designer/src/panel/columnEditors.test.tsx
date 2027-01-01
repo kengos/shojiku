@@ -510,35 +510,6 @@ describe('ColumnForm', () => {
     expect(unitHintsFor('Column width').length).toBeGreaterThan(0);
   });
 
-  // Same key, same answer as the column SHEET: a column under a right-aligned
-  // row band is right-aligned in both surfaces, or the panel contradicts itself
-  // rather than the document. The cascade needs no composing here — a column has
-  // a path, so `toolbar/cascade` already puts the row band and the table under it.
-  it('shows the alignment and weight the row band gives the column', () => {
-    const controller = makeController({
-      [TABLE]: { ...TABLE_NODE, row: { style: { textAlign: 'right', fontWeight: 'bold' } } },
-      [COLUMN_PATH]: { label: '品名', data: { key: 'name' } },
-    });
-    form(controller);
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Right' }).checked).toBe(true);
-    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Bold' }).checked).toBe(true);
-  });
-
-  it('authors the minimal wire against that cascade', () => {
-    const controller = makeController({
-      [TABLE]: { ...TABLE_NODE, row: { style: { fontWeight: 'bold' } } },
-      [COLUMN_PATH]: { label: '品名', data: { key: 'name' } },
-    });
-    form(controller);
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Bold' }));
-    expect(controller.apply).toHaveBeenCalledWith({
-      op: 'setScalar',
-      path: COLUMN_PATH,
-      keys: ['style', 'fontWeight'],
-      value: 'normal',
-    });
-  });
-
   it('an unchanged label blur dispatches nothing (tab-through safe)', () => {
     const controller = makeController({ [TABLE]: TABLE_NODE });
     form(controller);
@@ -642,18 +613,6 @@ describe('ColumnForm', () => {
   });
 
   describe('the column’s own cell style', () => {
-    it('authors an alignment at the column’s style, which is what a money column needs', () => {
-      const controller = makeController({ [TABLE]: TABLE_NODE, [COLUMN_PATH]: {} });
-      form(controller);
-      fireEvent.click(screen.getByRole('radio', { name: 'Right' }));
-      expect(controller.apply).toHaveBeenCalledWith({
-        op: 'setScalar',
-        path: COLUMN_PATH,
-        keys: ['style', 'textAlign'],
-        value: 'right',
-      });
-    });
-
     it('authors a fill from the swatch palette', () => {
       const controller = makeController({ [TABLE]: TABLE_NODE, [COLUMN_PATH]: {} });
       form(controller);
@@ -678,30 +637,6 @@ describe('ColumnForm', () => {
         keys: ['style', 'color'],
         value: '#b91c1c',
       });
-    });
-
-    it('clears a style property rather than authoring an engine default', () => {
-      const controller = makeController({
-        [TABLE]: TABLE_NODE,
-        [COLUMN_PATH]: { style: { fontWeight: 'bold' } },
-      });
-      form(controller);
-      fireEvent.click(screen.getByRole('checkbox', { name: 'Bold' }));
-      expect(controller.apply).toHaveBeenCalledWith({
-        op: 'removeKey',
-        path: COLUMN_PATH,
-        keys: ['style', 'fontWeight'],
-      });
-    });
-
-    it('seeds the controls from the column’s authored style', () => {
-      const controller = makeController({
-        [TABLE]: TABLE_NODE,
-        [COLUMN_PATH]: { style: { textAlign: 'center', fontWeight: 'bold' } },
-      });
-      form(controller);
-      expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Center' }).checked).toBe(true);
-      expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Bold' }).checked).toBe(true);
     });
 
     it('says the alignment also wins for this column’s own header label', () => {

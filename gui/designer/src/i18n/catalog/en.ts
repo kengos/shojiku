@@ -819,7 +819,7 @@ export const en: LanguageCatalog = {
     'panel.tableSection.bodyBand.title': 'Body row format',
     'panel.tableSection.bodyBand.help':
       'Formatting for the data rows. Banded rows are switched on in "{section}". Banded rows and the rules under "{conditions}" can give some of the rows another look.',
-    'panel.tableSection.verticalAlignHelp': 'It has no effect in cells whose text runs vertically.',
+    'panel.tableSection.verticalAlignHelp': 'It has no effect on text that runs vertically.',
     'panel.tableSection.band.fill': 'Fill {value}',
     'panel.tableSection.band.color': 'Text {value}',
     'panel.tableSection.band.unset': 'Not set',
@@ -942,7 +942,6 @@ export const en: LanguageCatalog = {
     'panel.rowConditions.whenOn': 'When {field} is yes',
     'panel.rowConditions.field': 'Field to check',
     'panel.rowConditions.value': 'When the value is',
-    'panel.field.bold': 'Bold',
     'panel.tableStyle.title': 'Table style',
     'panel.tableStyle.preview': 'Preview of the table banding',
     'panel.tableStyle.zebra': 'Banded rows',
@@ -971,8 +970,7 @@ export const en: LanguageCatalog = {
       'Arrange items freely in one row’s cell; every row repeats the same layout, each showing its own row’s values.',
     'panel.column.placeholderHintQr':
       'Rows with no value get a QR code that scans as this text. The text itself is not printed.',
-    'panel.column.styleHintDrawn':
-      'QR codes and images are drawn centred in the cell. {background} applies to the cells; {textAlign} and {verticalAlign} apply to this column’s header label.',
+    'panel.column.styleHintDrawn': 'QR codes and images are drawn centred in the cell.',
     'panel.column.kindConfirm.title': 'Switch column “{label}” to {kind}?',
     'panel.column.kindConfirm.titleUnnamed': 'Switch this column to {kind}?',
     'panel.column.kindConfirm.body': 'Everything in the cell ({kinds}) will be removed.',
@@ -996,8 +994,6 @@ export const en: LanguageCatalog = {
     'panel.qr.ec.high': 'H: high (about 30%)',
     'panel.column.kindConfirm.kindCount': '{kind} ×{n}',
     'panel.column.kindConfirm.otherKind': 'Other',
-    'panel.column.styleHintDrawnNoValign':
-      'QR codes and images are drawn centred in the cell. {background} applies to the cells; {textAlign} applies to this column’s header label.',
     'panel.column.placeholderQr': 'Blank-row QR content',
     'panel.column.kindTag': 'Type: {kind}',
     'panel.column.kindFor': 'Type of column “{label}”',
@@ -1005,7 +1001,8 @@ export const en: LanguageCatalog = {
     'panel.column.styleHint':
       'Applies to this column’s body cells. Its alignment also wins over the header row for this column’s own label.',
     'panel.column.styleHintCell':
-      'Applies to what is placed in this column’s cells. {textAlign} also applies to this column’s header label; {verticalAlign} applies to that label only.',
+      'Applies to what is placed in this column’s cells. {textAlign} also applies to this column’s header label.',
+    'panel.column.labelOnly': 'Applies to this column’s header label only.',
     'panel.rowConditions.remove': 'Remove this rule',
     'panel.rowConditions.moveUp': 'Move rule up',
     'panel.rowConditions.moveDown': 'Move rule down',
@@ -1014,7 +1011,6 @@ export const en: LanguageCatalog = {
     'panel.rowConditions.overCap':
       'Not applied — only the bottom {max} rules in this list are used. Move it down, or delete a rule.',
     'panel.rowConditions.atCap': 'The limit is {max} rules. Remove rules to add another.',
-    'panel.field.italic': 'Italic',
     'panel.field.verticalAlign': 'Vertical alignment',
     'style.value.verticalAlign.top': 'Top',
     'style.value.verticalAlign.middle': 'Middle',
@@ -1230,6 +1226,8 @@ export const en: LanguageCatalog = {
       'The border color is also the color of the check mark, even with a border width of 0.',
     'panel.itemSection.opacity.help':
       '100% is fully opaque, 0% invisible. Applies to what this item draws itself.',
+    'panel.itemSection.opacity.partHelp':
+      '100% is fully opaque, 0% invisible. Applies to the fill and the border, and to the text or the image.',
     'panel.itemSection.opacity.decorationHelp':
       '100% is fully opaque, 0% invisible. Applies only to the fill and the border, not to what is inside.',
     'panel.box.x': 'X',

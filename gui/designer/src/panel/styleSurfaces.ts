@@ -70,10 +70,14 @@ export function opacityHelpKey(type: string): string {
   return opacityHelpAt({ kind: 'itemStyle', type });
 }
 
-/** The sentence that says what the opacity of a style at `surface` fades. */
+/** The sentence that says what the opacity of a style at `surface` fades. A column, a
+ * header row and a header group are no item, and their text or image is theirs too. */
 export function opacityHelpAt(surface: StyleSurface): string {
-  return decorationOnly(surface).includes('opacity')
-    ? 'panel.itemSection.opacity.decorationHelp'
+  if (decorationOnly(surface).includes('opacity')) {
+    return 'panel.itemSection.opacity.decorationHelp';
+  }
+  return ['tableStyle', 'columnStyle'].includes(surface.kind)
+    ? 'panel.itemSection.opacity.partHelp'
     : 'panel.itemSection.opacity.help';
 }
 

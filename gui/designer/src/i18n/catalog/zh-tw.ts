@@ -744,7 +744,7 @@ export const zhTw: LanguageCatalog = {
     'panel.tableSection.bodyBand.title': '內文列格式',
     'panel.tableSection.bodyBand.help':
       '作用於資料列的格式。鑲邊列在「{section}」中開關。鑲邊列和符合「{conditions}」規則的列可以有不同的外觀。',
-    'panel.tableSection.verticalAlignHelp': '對直排文字的儲存格不起作用。',
+    'panel.tableSection.verticalAlignHelp': '對直排文字不起作用。',
     'panel.tableSection.band.fill': '背景 {value}',
     'panel.tableSection.band.color': '文字 {value}',
     'panel.tableSection.band.unset': '未設定',
@@ -861,7 +861,6 @@ export const zhTw: LanguageCatalog = {
     'panel.rowConditions.whenOn': '當 {field} 為「是」時',
     'panel.rowConditions.field': '檢查的欄位',
     'panel.rowConditions.value': '當值為',
-    'panel.field.bold': '粗體',
     'panel.tableStyle.title': '表格樣式',
     'panel.tableStyle.preview': '表格條紋預覽',
     'panel.tableStyle.zebra': '鑲邊列',
@@ -890,8 +889,7 @@ export const zhTw: LanguageCatalog = {
       '在一列的儲存格中自由排列元素，所有列都會以相同配置重複，各元素顯示其所在列的值。',
     'panel.column.placeholderHintQr':
       '值為空的列會印出掃描後得到此文字的 QR 碼。此文字本身不會印出。',
-    'panel.column.styleHintDrawn':
-      'QR 碼和影像繪製於儲存格中央。{background}作用於儲存格；{textAlign}和{verticalAlign}作用於此欄的標題標籤。',
+    'panel.column.styleHintDrawn': 'QR 碼和影像繪製於儲存格中央。',
     'panel.column.kindConfirm.title': '將欄「{label}」切換為{kind}？',
     'panel.column.kindConfirm.titleUnnamed': '將此欄切換為{kind}？',
     'panel.column.kindConfirm.body': '儲存格中的所有元素（{kinds}）都將被刪除。',
@@ -915,8 +913,6 @@ export const zhTw: LanguageCatalog = {
     'panel.qr.ec.high': 'H：高（約 30%）',
     'panel.column.kindConfirm.kindCount': '{kind} {n} 個',
     'panel.column.kindConfirm.otherKind': '其他',
-    'panel.column.styleHintDrawnNoValign':
-      'QR 碼和影像繪製於儲存格中央。{background}作用於儲存格；{textAlign}作用於此欄的標題標籤。',
     'panel.column.placeholderQr': '空白列的 QR 碼內容',
     'panel.column.kindTag': '類型：{kind}',
     'panel.column.kindFor': '欄「{label}」的類型',
@@ -924,7 +920,8 @@ export const zhTw: LanguageCatalog = {
     'panel.column.styleHint':
       '套用於此欄的內文儲存格。其文字對齊也會優先於標題列，作用於此欄自己的標題文字。',
     'panel.column.styleHintCell':
-      '套用於此欄儲存格中放置的內容。{textAlign}也作用於此欄的標題標籤；{verticalAlign}僅作用於標題標籤。',
+      '套用於此欄儲存格中放置的內容。{textAlign}也作用於此欄的標題標籤。',
+    'panel.column.labelOnly': '僅作用於此欄的標題標籤。',
     'panel.rowConditions.remove': '刪除此規則',
     'panel.rowConditions.moveUp': '規則上移',
     'panel.rowConditions.moveDown': '規則下移',
@@ -933,7 +930,6 @@ export const zhTw: LanguageCatalog = {
     'panel.rowConditions.overCap':
       '未套用：只會使用此清單中最下方的 {max} 條規則。請將其下移，或刪除一條規則。',
     'panel.rowConditions.atCap': '規則最多 {max} 條。如需新增，請先刪除。',
-    'panel.field.italic': '斜體',
     'panel.field.verticalAlign': '垂直對齊',
     'style.value.verticalAlign.top': '頂端',
     'style.value.verticalAlign.middle': '垂直置中',
@@ -1142,6 +1138,8 @@ export const zhTw: LanguageCatalog = {
     'panel.itemSection.fill.checkboxHelp': '框線顏色也是勾選標記的顏色，框線寬度為 0 時也一樣。',
     'panel.itemSection.opacity.help':
       '100% 為完全不透明，0% 為不可見。作用於該項目自身繪製的內容。',
+    'panel.itemSection.opacity.partHelp':
+      '100% 為完全不透明，0% 為不可見。作用於填色與框線，以及文字或影像。',
     'panel.itemSection.opacity.decorationHelp':
       '100% 為完全不透明，0% 為不可見。只作用於填色與框線，不影響其中的內容。',
     'panel.box.x': 'X',

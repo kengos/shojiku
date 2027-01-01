@@ -98,7 +98,6 @@ import { plainFlowCommitOps } from '../panel/spanConversion';
 import { spanCommitOps } from '../panel/spanOps';
 import { styleNamesOp } from '../panel/styleNamesOps';
 import { deleteStyleOps, renameStyleOps } from '../panel/styleRefOps';
-import { TABLE_VALIGN_CAPABILITY } from '../panel/TableBandFields';
 import { readTableSettings } from '../panel/tableSettingsModel';
 import {
   addHeaderGroupOp,
@@ -4061,20 +4060,23 @@ describe('table row and page settings against the real engine (receipt-us)', () 
   });
 });
 
-// The two keys the table panel gates its vertical-alignment controls on are the
-// ENGINE's spellings, read from the real capability list: a Designer constant
-// that drifted from the engine's key would withhold the control on every
-// engine, with each side's own suite still green.
+// The capabilities the key catalog asks for a vertical alignment of a part of a table
+// are ones the real engine declares: under another spelling the row would be withheld on
+// every engine, with each side's own suite still green.
 describe('table vertical-alignment gates against the real engine', () => {
-  it('finds both keys the panel gates on in the engine’s capability list', () => {
+  it('finds both capabilities the catalog asks for in the engine’s list', () => {
     const { capabilities } = JSON.parse(wasmModule.Engine.capabilities()) as {
       capabilities: string[];
     };
-    expect(capabilities).toContain(TABLE_VALIGN_CAPABILITY);
-    const body = surfaceFields({ kind: 'tableStyle', place: 'row' }, new Set());
-    const { needs = [] } = body.find(({ key }) => key === 'verticalAlign') ?? {};
-    expect(needs).toContain('table.style.verticalAlign');
-    expect(capabilities).toEqual(expect.arrayContaining([...needs]));
+    for (const [place, capability] of [
+      ['row', 'table.style.verticalAlign'],
+      ['group', 'table.header.style.verticalAlign'],
+    ] as const) {
+      const fields = surfaceFields({ kind: 'tableStyle', place }, new Set());
+      const { needs = [] } = fields.find(({ key }) => key === 'verticalAlign') ?? {};
+      expect(needs).toContain(capability);
+      expect(capabilities).toEqual(expect.arrayContaining([...needs]));
+    }
   });
 });
 

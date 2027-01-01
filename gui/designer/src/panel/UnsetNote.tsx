@@ -20,13 +20,8 @@ export interface UnsetSaid {
 }
 
 /** Whether there is a note to draw at all. */
-export function hasUnsetNote(said: UnsetSaid): boolean {
-  return hasVisibleNote(said) || said.placeholder !== undefined;
-}
-
-/** Whether the note has a line one can see. */
-export function hasVisibleNote({ source }: UnsetSaid): boolean {
-  return source !== null;
+export function hasUnsetNote({ source, placeholder }: UnsetSaid): boolean {
+  return source !== null || placeholder !== undefined;
 }
 
 export function UnsetNote({
