@@ -601,7 +601,9 @@ export const fil: LanguageCatalog = {
     'panel.tableSection.headerBand.help': 'Pormat para lamang sa hanay ng mga column label.',
     'panel.tableSection.bodyBand.title': 'Pormat ng mga hanay ng katawan',
     'panel.tableSection.bodyBand.help':
-      'Pormat para sa mga hanay ng data. Ang salit-salit na kulay ng hanay ay binubuksan sa "{section}".',
+      'Pormat para sa mga hanay ng data. Ang salit-salit na kulay ng hanay ay binubuksan sa "{section}". Maaaring iba ang hitsura ng mga salit-salit na hanay at ng mga hanay na tugma sa panuntunan sa "{conditions}".',
+    'panel.tableSection.verticalAlignHelp':
+      'Walang epekto ito sa mga cell na patayo ang takbo ng teksto.',
     'panel.tableSection.band.fill': 'Background {value}',
     'panel.tableSection.band.color': 'Teksto {value}',
     'panel.tableSection.band.unset': 'Hindi nakatakda',
@@ -919,6 +921,9 @@ export const fil: LanguageCatalog = {
     'panel.schema.moreSet.row': 'Iba pang setting ng mga hanay ng katawan ({n, number} nakatakda)',
     'panel.schema.more.header': 'Iba pang setting ng header na hanay',
     'panel.schema.moreSet.header': 'Iba pang setting ng header na hanay ({n, number} nakatakda)',
+    'panel.schema.more.stripe': 'Iba pang setting ng mga salit-salit na hanay',
+    'panel.schema.moreSet.stripe':
+      'Iba pang setting ng mga salit-salit na hanay ({n, number} nakatakda)',
     'panel.schema.more.box': 'Iba pang setting ng layout',
     'panel.schema.moreSet.box': 'Iba pang setting ng layout ({n, number} nakatakda)',
     'panel.schema.more.template': 'Iba pang setting ng template',

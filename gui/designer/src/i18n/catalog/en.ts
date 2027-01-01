@@ -818,7 +818,8 @@ export const en: LanguageCatalog = {
     'panel.tableSection.headerBand.help': 'Formatting for the row of column labels only.',
     'panel.tableSection.bodyBand.title': 'Body row format',
     'panel.tableSection.bodyBand.help':
-      'Formatting for the data rows. Banded rows are switched on in "{section}".',
+      'Formatting for the data rows. Banded rows are switched on in "{section}". Banded rows and the rules under "{conditions}" can give some of the rows another look.',
+    'panel.tableSection.verticalAlignHelp': 'It has no effect in cells whose text runs vertically.',
     'panel.tableSection.band.fill': 'Fill {value}',
     'panel.tableSection.band.color': 'Text {value}',
     'panel.tableSection.band.unset': 'Not set',
@@ -1130,6 +1131,8 @@ export const en: LanguageCatalog = {
     'panel.schema.moreSet.row': 'More settings for body rows ({n, number} set)',
     'panel.schema.more.header': 'More settings for the header row',
     'panel.schema.moreSet.header': 'More settings for the header row ({n, number} set)',
+    'panel.schema.more.stripe': 'More settings for banded rows',
+    'panel.schema.moreSet.stripe': 'More settings for banded rows ({n, number} set)',
     'panel.schema.more.box': 'More layout settings',
     'panel.schema.moreSet.box': 'More layout settings ({n, number} set)',
     'panel.schema.more.template': 'More template settings',

@@ -6,16 +6,20 @@
 import { renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
+import type { EditorController } from '../editor/useEditor';
 import { I18nProvider, useI18n } from '../i18n/context';
 import { readBorder } from './borderModel';
 import { borderEditorKeys } from './borderTypes';
 import { readGroupsView } from './groupModel';
 import { textParts } from './itemSectionSummaries';
 import type { KeyRowList } from './schema/keyRowList';
+import { styleRows } from './schema/styleRows';
+import type { StylePart } from './schema/styleTarget';
 import type { SummaryPart } from './summaryPart';
 import { borderParts, borderWidthRaw } from './tableBorderSummary';
 import {
   type ClosedTable,
+  closedBand,
   closedEmpty,
   closedPages,
   closedRows,
@@ -29,8 +33,8 @@ import {
   lengthText,
   type SummaryI18n,
 } from './tableContentSummaries';
-import { bandSummary, conditionsSummary, styleNamesSummary } from './tableDecorationSummaries';
-import { bandStyleNames, readBand, readTableStyle } from './tableStyleModel';
+import { conditionsSummary, styleNamesSummary } from './tableDecorationSummaries';
+import { readBand } from './tableStyleModel';
 
 function i18nFor(locale: string): SummaryI18n {
   const wrapper = ({ children }: { children: ReactNode }) => (
@@ -172,7 +176,17 @@ describe('decoration-tab summaries', () => {
     values: {},
     context: { shape: 'Style', unset: 'initial' },
   };
-  const style = (raw: unknown) => closedStyle(table(raw), NO_FILL);
+  const placeOf = (one: ClosedTable, part: StylePart) => {
+    const controller = { read: one.read } as EditorController;
+    const { path, capabilities } = one;
+    return styleRows(en.t, { controller, path, capabilities, fontFamilies: [] }, { part });
+  };
+  /** The section of the look over rows of the banded rows that leave their colour to it. */
+  const style = (raw: unknown) => {
+    const { fields, ...stripes } = placeOf(table(raw), 'alternateRow');
+    const others = fields.filter(({ key }) => key !== 'backgroundColor');
+    return closedStyle(table(raw), NO_FILL, { ...stripes, fields: others });
+  };
 
   it('style: the matching preset, or custom', () => {
     expect(style({})).toBe('Plain');
@@ -180,6 +194,11 @@ describe('decoration-tab summaries', () => {
     expect(style({ header: { style: { backgroundColor: '#123456' } } })).toBe('Custom');
     expect(style({ style: { borderWidth: { top: 1 } } })).toBe('Custom');
     expect(style({ style: { borderWidth: null } })).toBe('Plain');
+  });
+
+  it('style: says what the banded rows are set to beside their colour, and which rows they are', () => {
+    const alternateStyle = { backgroundColor: '#f6f8fa', fontStyle: 'italic', opacity: 0.5 };
+    expect(style({ row: { alternateStyle } })).toBe('Banded · Banded rows: Italic · Opacity 50%');
   });
 
   it('style: says the header row is hidden', () => {
@@ -255,52 +274,40 @@ describe('decoration-tab summaries', () => {
     expect(border({ styleNames: ['ruled'] }, { ruled: { borderWidth: 1 } })).toBe('Grid 1pt');
   });
 
-  it('band: nothing set, and each authored property', () => {
-    expect(bandSummary(en, readTableStyle({}).header, [])).toBe('Not set');
-    expect(bandSummary(en, readTableStyle({}).header, [], true)).toBe('Not set');
-    const header = readTableStyle({
-      header: {
-        style: {
-          textAlign: 'center',
-          backgroundColor: '#1f3a6b',
-          color: '#ffffff',
-          fontWeight: 'bold',
-        },
-      },
-    }).header;
-    expect(bandSummary(en, header, [])).toBe('Center · Fill #1f3a6b · Text #ffffff · Bold');
-  });
+  const band = (raw: unknown, part: 'header' | 'row' = 'row') =>
+    closedBand(table(raw), part, placeOf(table(raw), part));
 
-  it('band: an explicit regular weight is reported, an unknown value verbatim', () => {
-    const row = readTableStyle({
-      row: { style: { fontWeight: 'normal', textAlign: 'justify' } },
-    }).row;
-    expect(bandSummary(en, row, [])).toBe('justify · Regular');
-    const odd = readTableStyle({ row: { style: { fontWeight: '900' } } }).row;
-    expect(bandSummary(en, odd, [])).toBe('900');
-  });
-
-  it('band: named styles on the band are listed, since they set its look too', () => {
-    const table = { row: { styleNames: ['zebra', 7, 'total'] } };
-    expect(bandSummary(en, readTableStyle(table).row, bandStyleNames(table, 'row'))).toBe(
-      'Styles zebra and total',
+  it('band: nothing set, and each authored property in the order of the rows', () => {
+    expect(band({}, 'header')).toBe('Not set');
+    expect(band({ header: { style: { fontSize: null } } }, 'header')).toBe('Not set');
+    const style = {
+      verticalAlign: 'top',
+      textAlign: 'center',
+      backgroundColor: '#1f3a6b',
+      color: '#ffffff',
+      fontWeight: 'bold',
+      fontStyle: 'italic',
+      fontFamily: 'noto-sans',
+      fontSize: 9,
+      opacity: 0.5,
+      borderStyle: 'dashed',
+    };
+    expect(band({ header: { style } }, 'header')).toBe(
+      'noto-sans · 9pt · Italic · Bold · Text #ffffff · Center · Top · Fill #1f3a6b · Dashed · Opacity 50%',
     );
-    expect(bandStyleNames({ header: { styleNames: 'x' } }, 'header')).toEqual([]);
   });
 
-  it('band: the type face, italic and vertical alignment are reported too', () => {
-    const header = readTableStyle({
-      header: {
-        style: { fontFamily: 'noto-sans', fontSize: 9, fontStyle: 'italic', verticalAlign: 'top' },
-      },
-    }).header;
-    expect(bandSummary(en, header, [], true)).toBe('noto-sans · 9pt · Italic · Top');
-    const odd = readTableStyle({
-      row: { style: { fontStyle: 'oblique', verticalAlign: 'baseline', fontSize: '1em' } },
-    }).row;
-    expect(bandSummary(en, odd, [], true)).toBe('1em · oblique · baseline');
-    // Without the engine honouring it, the body band does not report one.
-    expect(bandSummary(en, odd, [])).toBe('1em · oblique');
+  it('band: an explicit regular weight is reported, and a value with no row control as its row does', () => {
+    expect(band({ row: { style: { fontWeight: 'normal' } } })).toBe('Regular');
+    expect(band({ row: { style: { fontSize: '-5' } } })).toBe(
+      "This setting has a value that can't be shown or changed here.",
+    );
+  });
+
+  it('band: named styles on the band are listed last, since they set its look too', () => {
+    const row = { styleNames: ['zebra', 7, 'total'], style: { fontSize: 9 } };
+    expect(band({ row })).toBe('9pt · Styles zebra and total');
+    expect(band({ header: { styleNames: 'x' } }, 'header')).toBe('Not set');
   });
 
   it('text: its type face, weight, colour and alignments', () => {

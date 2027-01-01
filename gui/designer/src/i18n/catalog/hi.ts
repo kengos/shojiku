@@ -569,7 +569,8 @@ export const hi: LanguageCatalog = {
     'panel.tableSection.headerBand.help': 'केवल स्तंभ-नामों की पंक्ति का स्वरूप।',
     'panel.tableSection.bodyBand.title': 'मुख्य पंक्तियों का स्वरूप',
     'panel.tableSection.bodyBand.help':
-      'डेटा पंक्तियों का स्वरूप। "एक पंक्ति छोड़कर रंग" "{section}" में चालू होता है।',
+      'डेटा पंक्तियों का स्वरूप। "एक पंक्ति छोड़कर रंग" "{section}" में चालू होता है। धारीदार पंक्तियाँ और "{conditions}" के नियमों से मेल खाने वाली पंक्तियाँ अलग दिख सकती हैं।',
+    'panel.tableSection.verticalAlignHelp': 'जिन सेलों में पाठ ऊपर से नीचे चलता है उनमें इसका असर नहीं होता।',
     'panel.tableSection.band.fill': 'पृष्ठभूमि {value}',
     'panel.tableSection.band.color': 'पाठ {value}',
     'panel.tableSection.band.unset': 'सेट नहीं',
@@ -878,6 +879,8 @@ export const hi: LanguageCatalog = {
     'panel.schema.moreSet.row': 'मुख्य पंक्तियों की अन्य सेटिंग्स ({n, number} सेट)',
     'panel.schema.more.header': 'शीर्ष पंक्ति की अन्य सेटिंग्स',
     'panel.schema.moreSet.header': 'शीर्ष पंक्ति की अन्य सेटिंग्स ({n, number} सेट)',
+    'panel.schema.more.stripe': 'धारीदार पंक्तियों की अन्य सेटिंग्स',
+    'panel.schema.moreSet.stripe': 'धारीदार पंक्तियों की अन्य सेटिंग्स ({n, number} सेट)',
     'panel.schema.more.box': 'लेआउट की अन्य सेटिंग्स',
     'panel.schema.moreSet.box': 'लेआउट की अन्य सेटिंग्स ({n, number} सेट)',
     'panel.schema.more.template': 'टेम्पलेट की अन्य सेटिंग्स',

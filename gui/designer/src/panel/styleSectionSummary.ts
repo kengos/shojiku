@@ -4,7 +4,7 @@
 // panel's other sections use.
 
 import type { ReadFn } from '@shojiku/designer-core';
-import type { EffectiveValue } from '../toolbar/effective';
+import { type EffectiveValue, effectiveValueIn } from '../toolbar/effective';
 import { hasAnyBorder, readBorder } from './borderModel';
 import { hasBorderBox } from './borderTypes';
 import { closedSummary } from './closedSummary';
@@ -12,6 +12,7 @@ import { fillWords, textParts } from './itemSectionSummaries';
 import type { KeyRowList } from './schema/keyRowList';
 import { labelled } from './schema/keyWords';
 import { setRows } from './schema/SchemaFields';
+import type { StyleRows } from './schema/styleRows';
 import type { StyleSectionId } from './schema/styleSections';
 import { valueWords } from './schema/valueWords';
 import { sourceText } from './sourceName';
@@ -165,6 +166,12 @@ function partsOf(i18n: SummaryI18n, item: OwnValues, id: StyleSectionId): readon
       // A choice, whose word alone says which key it is of, or the one value there.
       return Array.from(said, ([key, words]) => ({ key, words }));
   }
+}
+
+/** The words for the keys of a style that is in one section as a whole. */
+export function wholeStyleParts(i18n: SummaryI18n, rows: StyleRows): readonly SummaryPart[] {
+  const item = ownValues(i18n, { rows, value: (key) => effectiveValueIn(rows.cascade, key) });
+  return [...textSettingParts(i18n, item), fillPart(i18n, item)];
 }
 
 export function styleSectionSummary(

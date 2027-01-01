@@ -6,11 +6,19 @@ import type { ReadFn } from '@shojiku/designer-core';
 import { closedSummary } from './closedSummary';
 import { hasCapability } from './itemPanelProps';
 import { type KeyRowChoice, type KeyRowList, keyRowList } from './schema/keyRowList';
-import { emptyParts, pagesParts, rowsParts, type SummaryI18n } from './tableContentSummaries';
-import { styleParts } from './tableDecorationSummaries';
+import { type StyleRows, takesStyle } from './schema/styleRows';
+import { wholeStyleParts } from './styleSectionSummary';
+import {
+  emptyParts,
+  joinParts,
+  pagesParts,
+  rowsParts,
+  type SummaryI18n,
+} from './tableContentSummaries';
+import { bandNamesPart, styleParts } from './tableDecorationSummaries';
 import { minHeightRow, TABLE_KEY_ROWS } from './tableKeyRows';
 import { readTableSettings } from './tableSettingsModel';
-import { gridWidthOf, readTableStyle } from './tableStyleModel';
+import { bandStyleNames, gridWidthOf, readTableStyle } from './tableStyleModel';
 
 /** The table at `path`, as its sections read it. */
 export interface ClosedTable {
@@ -54,12 +62,43 @@ export function closedEmpty(table: ClosedTable): string {
   );
 }
 
-/** `fill` is the row of the table's own fill (`tableFillRow`), the only one the section
- * has on an engine that takes no style of a table. */
-export function closedStyle(table: ClosedTable, fill: KeyRowList): string {
+/** What is said of a style that is in one section as a whole, `''` for nothing. */
+const closedPlace = (i18n: SummaryI18n, rows: StyleRows) =>
+  closedSummary(i18n, [rows], wholeStyleParts(i18n, rows), '');
+
+/** The header row's section or the body rows': what its `rows` say, then the named
+ * styles of the row, which have no row and are not in the section where the engine takes
+ * no style there. */
+export function closedBand(
+  { i18n, read, path, capabilities }: ClosedTable,
+  band: 'header' | 'row',
+  rows: StyleRows,
+): string {
+  const names = takesStyle(rows.surface, capabilities) ? bandStyleNames(read(path), band) : [];
+  return (
+    joinParts(i18n, [closedPlace(i18n, rows), bandNamesPart(i18n, names)]) ||
+    i18n.t('panel.tableSection.band.unset')
+  );
+}
+
+/** `fill` is the row of the table's own fill (`tableFillRow`) and `stripes` the rows of
+ * the banded rows (`stripeRows`), which are all the section has on an engine that takes
+ * no style of a table. */
+export function closedStyle(table: ClosedTable, fill: KeyRowList, stripes: StyleRows): string {
+  const { i18n } = table;
+  const body = closedPlace(i18n, stripes);
+  const said =
+    body === ''
+      ? ''
+      : i18n.t('panel.tableSection.helpLine', { label: i18n.t('panel.tableStyle.zebra'), body });
+  return joinParts(i18n, [closedLook(table, fill), said]);
+}
+
+/** The look of the table without its banded rows. */
+function closedLook(table: ClosedTable, fill: KeyRowList): string {
   const { i18n, read, path, capabilities } = table;
   if (!hasCapability(capabilities, 'table.style')) {
-    return closedSummary(i18n, [fill]);
+    return closedSummary(i18n, [fill], [], '');
   }
   const raw = read(path);
   const view = readTableStyle(raw);

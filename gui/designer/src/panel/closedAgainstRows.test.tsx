@@ -33,15 +33,17 @@ import { PropertyPanel } from './PropertyPanel';
 import { COMPOSITES } from './schema/composites';
 import { type KeyRowChoice, type KeyRowList, keyRowList } from './schema/keyRowList';
 import { SchemaFields } from './schema/SchemaFields';
+import { type StyleRows, styleRows } from './schema/styleRows';
 import { styleTab } from './styleTab';
 import {
   type ClosedTable,
+  closedBand,
   closedEmpty,
   closedPages,
   closedRows,
   closedStyle,
 } from './tableClosedSections';
-import { minHeightRow, TABLE_KEY_ROWS, tableFillRow } from './tableKeyRows';
+import { minHeightRow, stripeRows, TABLE_KEY_ROWS, tableFillRow } from './tableKeyRows';
 
 afterEach(restoreCatalog);
 
@@ -453,7 +455,11 @@ describe('a section of a table', () => {
   };
   const fillRow = (style: object, capabilities?: readonly string[]) =>
     tableFillRow(i18n.t, styled('table', style, capabilities));
-  const closedLook = (table: ClosedTable) => closedStyle(table, fillRow({}, table.capabilities));
+  /** No style of the banded rows. */
+  const stripes = (capabilities?: readonly string[]) =>
+    stripeRows(i18n.t, styled('table', {}, capabilities));
+  const closedLook = (table: ClosedTable) =>
+    closedStyle(table, fillRow({}, table.capabilities), stripes(table.capabilities));
   type Section = readonly [
     where: string,
     keys: readonly string[],
@@ -526,7 +532,9 @@ describe('a section of a table', () => {
       const row = drawnRow(list);
       const said = expected(row, list.fields[0], value, {});
       const read = readOf({ type: 'table', style });
-      expect(closedStyle({ ...table, read }, list)).toBe(row.unshown ?? `${beside}${said}`);
+      expect(closedStyle({ ...table, read }, list, stripes(capabilities))).toBe(
+        row.unshown ?? `${beside}${said}`,
+      );
     }
   });
 
@@ -539,6 +547,92 @@ describe('a section of a table', () => {
       expect(closedRows({ i18n, read, path: ITEM, capabilities: undefined })).toBe(
         row.unshown ?? `行の高さ 固定 20pt・見出し 自動・余白 4pt・最小の高さ ${row.said}`,
       );
+    },
+  );
+});
+
+describe('the style of the rows of a table', () => {
+  // One section has all of its keys, so a value is said with its label where its words
+  // alone would not tell which key it is of.
+  const LABELLED = ['opacity', 'textCombineUpright'];
+
+  type RowsPlace = readonly [
+    place: string,
+    node: (style: object) => object,
+    rows: (node: object, capabilities?: readonly string[]) => StyleRows,
+    closed: (table: ClosedTable, rows: StyleRows) => string,
+  ];
+  const props = (node: object, capabilities?: readonly string[]) => ({
+    controller: { read: readOf(node) } as EditorController,
+    path: ITEM,
+    capabilities,
+    fontFamilies: [],
+  });
+  const part =
+    (name: 'header' | 'row') =>
+    (node: object, capabilities?: readonly string[]): StyleRows =>
+      styleRows(i18n.t, props(node, capabilities), { part: name });
+  const NO_FILL: KeyRowList = {
+    fields: [],
+    values: {},
+    context: { shape: 'Style', unset: 'initial' },
+  };
+  const PLACES: readonly RowsPlace[] = [
+    [
+      'header',
+      (style) => ({ header: { style } }),
+      part('header'),
+      (table, rows) => closedBand(table, 'header', rows),
+    ],
+    [
+      'body',
+      (style) => ({ row: { style } }),
+      part('row'),
+      (table, rows) => closedBand(table, 'row', rows),
+    ],
+    [
+      'banded',
+      (alternateStyle) => ({ row: { alternateStyle } }),
+      (node, capabilities) => stripeRows(i18n.t, props(node, capabilities)),
+      (table, rows) =>
+        closedStyle(table, NO_FILL, rows)
+          .replace(/^(標準|縞模様|カスタム)・/, '')
+          .replace(/^縞模様（行）：/, ''),
+    ],
+  ];
+
+  const CASES = PLACES.flatMap(([name, ...place]) =>
+    Object.keys(ENGINES).map((engine) => [name, engine, place] as const),
+  );
+  it.each(CASES)(
+    '(%s) on an engine with %s says each value as its row does',
+    (_name, engine, place) => {
+      const [nodeOf, rowsOf, closedOf] = place;
+      const wrong: unknown[] = [];
+      let tried = 0;
+      for (const { field, choices } of keysOf({ kind: 'style' })) {
+        const capabilities = ENGINES[engine](field);
+        for (const value of [...valuesFor(field), ...choices]) {
+          const node = nodeOf({ [field.key]: value });
+          const rows = rowsOf(node, capabilities);
+          const fields = rows.fields.filter(({ key }) => key === field.key);
+          // The colour of the bands, which the swatch shows.
+          if (fields.length === 0) {
+            continue;
+          }
+          tried += 1;
+          const row = drawnRow({ ...rows, fields });
+          const words = expected(row, field, value, STYLE_WORDS);
+          const bare = LABELLED.includes(field.key) && row.unshown === undefined;
+          const said = bare && !words.startsWith(row.label) ? `${row.label} ${words}` : words;
+          const summary = closedOf({ i18n, read: readOf(node), path: ITEM, capabilities }, rows);
+          if (summary !== said || !summary.includes(heldBy({ ...rows, fields }, row))) {
+            wrong.push({ key: field.key, value, capabilities, summary, said });
+          }
+        }
+      }
+      expect(wrong).toEqual([]);
+      expect(tried).toBeGreaterThan(surfaceKeys({ kind: 'style' }).length * VALUES.length * 0.9);
     },
   );
 });

@@ -9,7 +9,7 @@
 import { formatList } from '../i18n/format';
 import { styleOptionLabel, type Wording } from './styleLabels';
 import { ownPart, type SummaryPart } from './summaryPart';
-import { joinParts, lengthText, type SummaryI18n } from './tableContentSummaries';
+import { lengthText, type SummaryI18n } from './tableContentSummaries';
 import type { BandView, TableStyleView } from './tableStyleModel';
 import { matchPreset } from './tableStylePresets';
 
@@ -45,51 +45,12 @@ export function styleParts(
   ];
 }
 
-/** One band's authored values — what the DOCUMENT sets on the band, not what
- * the cascade resolves: a closed section answers "did anyone set this row's
- * look?". Named styles on the band are part of that answer, so they are listed
- * by name (their contents are the styles' business). */
-export function bandSummary(
-  i18n: SummaryI18n,
-  band: BandView,
-  styleNames: readonly string[],
-  /** Whether to report the band's vertical alignment: the header band's caller
-   * passes `true` unconditionally; the body band's passes whether the engine
-   * honours it (`bodyValignOffered`), since against an older engine a body band's
-   * value does nothing and is not reported as if it did. */
-  verticalAlign = false,
-): string {
-  const { t, locale } = i18n;
-  const text = joinParts(i18n, [
-    alignLabel(t, band.textAlign),
-    band.backgroundColor === ''
-      ? ''
-      : t('panel.tableSection.band.fill', { value: band.backgroundColor }),
-    band.color === '' ? '' : t('panel.tableSection.band.color', { value: band.color }),
-    styleOptionLabel(t, 'fontWeight', band.fontWeight),
-    ...typeParts(i18n, band),
-    valignPart(i18n, band, verticalAlign),
-    styleNames.length === 0
-      ? ''
-      : t('panel.tableSection.band.styles', { names: formatList(styleNames, locale) }),
-  ]);
-  return text === '' ? t('panel.tableSection.band.unset') : text;
-}
-
-/** A band's vertical alignment as a summary part — '' when the section does
- * not offer it or nothing is authored; an unknown spelling as its own text. */
-function valignPart(i18n: SummaryI18n, band: BandView, offered: boolean): string {
-  return offered ? valignLabel(i18n.t, band.verticalAlign) : '';
-}
-
-/** The type-face parts of a band — family, size, italic — which the text
- * section of an item summarises by themselves. */
-function typeParts(i18n: SummaryI18n, band: BandView): readonly string[] {
-  return [
-    band.fontFamily,
-    band.fontSize === '' ? '' : lengthText(band.fontSize),
-    styleOptionLabel(i18n.t, 'fontStyle', band.fontStyle),
-  ];
+/** The named styles of a row, which decide its look too: by name, since what they hold
+ * is the styles' business. `''` for none. */
+export function bandNamesPart({ t, locale }: SummaryI18n, names: readonly string[]): string {
+  return names.length === 0
+    ? ''
+    : t('panel.tableSection.band.styles', { names: formatList(names, locale) });
 }
 
 /** The text settings of one style as AUTHORED, each the words of its key: the type
@@ -100,11 +61,10 @@ export function bandTextParts(
   wording: Wording = styleOptionLabel,
 ): readonly SummaryPart[] {
   const { t } = i18n;
-  const [family, size, slant] = typeParts(i18n, band);
   return [
-    { key: 'fontFamily', words: family },
-    { key: 'fontSize', words: size },
-    { key: 'fontStyle', words: slant },
+    { key: 'fontFamily', words: band.fontFamily },
+    { key: 'fontSize', words: band.fontSize === '' ? '' : lengthText(band.fontSize) },
+    { key: 'fontStyle', words: styleOptionLabel(t, 'fontStyle', band.fontStyle) },
     { key: 'fontWeight', words: styleOptionLabel(t, 'fontWeight', band.fontWeight) },
     ownPart('color', band.color, (value) => t('panel.tableSection.band.color', { value })),
     { key: 'textAlign', words: wording(t, 'textAlign', band.textAlign) },

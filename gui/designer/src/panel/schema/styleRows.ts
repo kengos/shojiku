@@ -12,6 +12,7 @@ import { type CascadeContext, cascadeFor } from '../../toolbar/cascade';
 import { effectiveValueIn } from '../../toolbar/effective';
 import { record } from '../../wire/record';
 import { charGridVertical } from '../charGridText';
+import { supports } from '../engineSupport';
 import type { ItemPanelProps } from '../itemPanelProps';
 import { verticalIn } from '../styleCondition';
 import { type Translate, verticalOptionLabel } from '../styleLabels';
@@ -23,8 +24,16 @@ import { styleFields } from './styleFields';
 import { type StylePart, styleTarget } from './styleTarget';
 import type { SchemaContext } from './widgetTypes';
 
+/** What the rows of a style are made from: the node, and the host it is edited in. */
+export type StyleRowsProps = Pick<
+  ItemPanelProps,
+  'controller' | 'path' | 'floor' | 'capabilities' | 'onNavigateDefaults' | 'fontFamilies'
+>;
+
 export interface StyleRows {
   readonly surface: StyleSurface;
+  /** The keys under the node's path that hold the style, which an edit writes to. */
+  readonly base: readonly string[];
   readonly cascade: CascadeContext;
   readonly fields: readonly OfferedField[];
   readonly values: FieldValues;
@@ -41,7 +50,7 @@ export interface StyleRowsPlace {
 
 /** The capabilities an engine must have to take a style at `surface` at all, which each
  * of its keys needs too. */
-export function placeNeeds(surface: StyleSurface): readonly string[] | undefined {
+function placeNeeds(surface: StyleSurface): readonly string[] | undefined {
   switch (surface.kind) {
     case 'itemStyle':
       return itemKeyFacts(surface.type, 'style')?.needs;
@@ -49,22 +58,32 @@ export function placeNeeds(surface: StyleSurface): readonly string[] | undefined
       return surfaceFields({ kind: 'shape', shape: 'TextMark' }, COMPOSITES).find(
         ({ key }) => key === 'style',
       )?.needs;
+    // The styles of a table's rows came to the engine with the table's own.
+    case 'tableStyle':
+      return itemKeyFacts('table', 'style')?.needs;
     default:
       return undefined;
   }
 }
 
+/** Whether the engine takes a style at `surface` at all: where it does not, nothing
+ * there offers to write one. */
+export function takesStyle(
+  surface: StyleSurface,
+  capabilities: readonly string[] | undefined,
+): boolean {
+  return supports(capabilities, placeNeeds(surface) ?? []);
+}
+
 /** The rows of a style of the item at `path`. */
 export function styleRows(
   t: Translate,
-  props: Pick<
-    ItemPanelProps,
-    'controller' | 'path' | 'floor' | 'capabilities' | 'onNavigateDefaults' | 'fontFamilies'
-  >,
+  props: StyleRowsProps,
   { part, special = [] }: StyleRowsPlace,
 ): StyleRows {
   const { controller, path, capabilities } = props;
-  const cascade = cascadeFor(controller.read, styleTarget(controller.read, path, part), props);
+  const target = styleTarget(controller.read, path, part);
+  const cascade = cascadeFor(controller.read, target, props);
   const { surface } = cascade;
   // The lines of manuscript paper run the way its own `writingMode` says, which is
   // no key of a style.
@@ -74,6 +93,7 @@ export function styleRows(
   const values = record(cascade.own.style) ?? {};
   return {
     surface,
+    base: target?.base ?? [],
     cascade,
     fields: styleFields({
       surface,

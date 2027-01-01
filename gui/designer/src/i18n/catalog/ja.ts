@@ -838,7 +838,8 @@ export const ja: LanguageCatalog = {
     'panel.tableSection.headerBand.help': '列見出しの行だけに効く書式です。',
     'panel.tableSection.bodyBand.title': '本文行の書式',
     'panel.tableSection.bodyBand.help':
-      'データの行に効く書式です。縞模様は「{section}」で切り替えます。',
+      'データの行に効く書式です。縞模様は「{section}」で切り替えます。縞の行と「{conditions}」のルールに当てはまる行は、別の見た目にできます。',
+    'panel.tableSection.verticalAlignHelp': '縦書きのセルでは効きません。',
     'panel.tableSection.band.fill': '背景 {value}',
     'panel.tableSection.band.color': '文字 {value}',
     'panel.tableSection.band.unset': '指定なし',
@@ -1148,6 +1149,8 @@ export const ja: LanguageCatalog = {
     'panel.schema.moreSet.row': '本文行のその他の設定（{n, number}件設定済み）',
     'panel.schema.more.header': '見出し行のその他の設定',
     'panel.schema.moreSet.header': '見出し行のその他の設定（{n, number}件設定済み）',
+    'panel.schema.more.stripe': '縞の行のその他の設定',
+    'panel.schema.moreSet.stripe': '縞の行のその他の設定（{n, number}件設定済み）',
     'panel.schema.more.box': '配置のその他の設定',
     'panel.schema.moreSet.box': '配置のその他の設定（{n, number}件設定済み）',
     'panel.schema.more.template': 'テンプレートのその他の設定',

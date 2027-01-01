@@ -28,9 +28,14 @@ export function helpFor(
 }
 
 /** What a key does at the place `surface`, which its label does not say: what an
- * opacity fades. */
+ * opacity fades, and that one cell of a body row may not take its vertical alignment. */
 function placeHelpKey(surface: StyleSurface, key: string): string | undefined {
-  return key === 'opacity' ? opacityHelpAt(surface) : undefined;
+  if (key === 'opacity') {
+    return opacityHelpAt(surface);
+  }
+  const ofBody =
+    surface.kind === 'tableStyle' && ['row', 'alternateRow', 'rule'].includes(surface.place);
+  return ofBody && key === 'verticalAlign' ? 'panel.tableSection.verticalAlignHelp' : undefined;
 }
 
 /** The context of the rows of a place whose sections have no `?`: a row then says
