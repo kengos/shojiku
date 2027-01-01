@@ -777,11 +777,11 @@ describe('the style of the rows of a table', () => {
       const all = Array.from(tried(engine, ruleRows), ({ rows, row, said, ...one }) => {
         const { key, value } = one;
         // `said` is what the closed sections above are held to, whether the row shows the
-        // value or not.
+        // value or not. A row without effect shows a text that is no color too.
         const dot =
           ['color', 'backgroundColor'].includes(key) &&
           typeof value === 'string' &&
-          row.unshown === undefined;
+          /^#[0-9a-f]{6}$/i.test(value);
         const chip = CHIPS[key]?.[JSON.stringify(value)] ?? (dot ? `●${row.label}` : said);
         return { ...one, chip, chips: chipsOf(rows) };
       });
