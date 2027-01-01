@@ -277,7 +277,7 @@ describe('decoration-tab summaries', () => {
   const band = (raw: unknown, part: 'header' | 'row' = 'row') =>
     closedBand(table(raw), part, placeOf(table(raw), part));
 
-  it('band: nothing set, and each authored property in the order of the rows', () => {
+  it('band: nothing set, and each authored property, the ones with words of their own first', () => {
     expect(band({}, 'header')).toBe('Not set');
     expect(band({ header: { style: { fontSize: null } } }, 'header')).toBe('Not set');
     const style = {

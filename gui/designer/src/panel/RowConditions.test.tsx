@@ -245,6 +245,8 @@ describe('RowConditionsSection', () => {
     expect(screen.queryByRole('button', { name: /備考/ })).toBeNull();
     // The rule's sentence heads the view.
     expect(screen.getByText('When 行種別 is yes')).toBeTruthy();
+    // The way back is a button at the start of the view, not one across it.
+    expect(screen.getByRole('button', { name: '‹ All rules' }).className).toContain('self-start');
   });
 
   it('summarizes a boolean `equals: true` as on, like the bare key', () => {

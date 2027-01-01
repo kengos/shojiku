@@ -412,6 +412,8 @@ describe('TableStyleSection — the invisible header row', () => {
       'table.header.visuallyHidden',
     ]);
     expect(screen.queryByText(new RegExp(NOTE))).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Body row format' }));
+    expect(screen.queryByText(new RegExp(NOTE))).toBeNull();
     openDetail();
     expect(screen.getByText(new RegExp(NOTE))).not.toBeNull();
   });

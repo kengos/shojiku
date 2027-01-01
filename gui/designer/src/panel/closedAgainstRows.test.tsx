@@ -20,7 +20,7 @@ import {
 import { fireEvent, render, renderHook, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { type EditorController, useEditor } from '../editor/useEditor';
 import { I18nProvider, useI18n } from '../i18n/context';
 import { addCatalogKey, restoreCatalog } from '../testkit/catalogRelease';
@@ -258,16 +258,25 @@ const unshownAs = ({ label, unshown }: RowSays) =>
   unshown && `${label}${unshown === SIDES ? '（辺ごと）' : '（表示できない値）'}`;
 const isUnshown = (part: string) => /.（(辺ごと|表示できない値)）$/.test(part);
 
-/** What of two settings of `keys` is not said as it is of each alone, where the first has
- * a value its row cannot show and the second one of any kind: each such value is one part,
- * and no part is a sentence. `partsOf` is what is said of a style, and the keys of it that
- * have a row. */
-function lostBeside(
-  keys: readonly { field: CatalogField; choices: readonly string[] }[],
-  partsOf: (style: object) => { readonly parts: readonly string[]; readonly rows: Keys },
-) {
+type Keys = readonly string[];
+/** What is said of a style, and the keys of it that have a row. */
+type PartsOf = (style: object) => { readonly parts: readonly string[]; readonly rows: Keys };
+
+/** What `partsOf` says of the keys a style sets, and not of an empty one. */
+function toldBy(partsOf: PartsOf): (style: object) => readonly string[] {
   const unset = partsOf({}).parts;
-  const told = (style: object) => partsOf(style).parts.filter((part) => !unset.includes(part));
+  return (style) => partsOf(style).parts.filter((part) => !unset.includes(part));
+}
+
+/** What the keys of a place are tried with. */
+interface Settings {
+  /** The keys that have a row. */
+  readonly drawn: Keys;
+  /** A style with one of them each, of a value its row can show. */
+  readonly shown: readonly object[];
+}
+function settingsOf(keys: ReturnType<typeof keysOf>, partsOf: PartsOf): Settings {
+  const told = toldBy(partsOf);
   const drawn = keys.filter(({ field: { key } }) => partsOf({ [key]: [1] }).rows.includes(key));
   const shown = drawn.flatMap(({ field, choices }) => {
     const style = [...choices, ...valuesFor(field)]
@@ -275,28 +284,50 @@ function lostBeside(
       .find((one) => told(one).length > 0 && !told(one).some(isUnshown));
     return style === undefined ? [] : [style];
   });
+  return { drawn: drawn.map(({ field }) => field.key), shown };
+}
+
+/** What of two settings is not said as it is of each alone, where the first is `key` with
+ * a value its row cannot show and the second another key with a value of any kind: each
+ * such value is one part, and no part is a sentence. Two such values are tried once, with
+ * the key that comes first. Nothing for a key without a row. */
+function lostBeside(key: string, { drawn, shown }: Settings, partsOf: PartsOf): unknown[] {
+  if (!drawn.includes(key)) {
+    return [];
+  }
+  const told = toldBy(partsOf);
+  const others = drawn.slice(drawn.indexOf(key) + 1).map((other) => ({ [other]: { top: 1 } }));
+  const besides = [
+    ...shown.filter((one) => !(key in one)).map((beside) => ({ beside, count: 1 })),
+    ...others.map((beside) => ({ beside, count: 2 })),
+  ];
   const lost: unknown[] = [];
-  const pairs = drawn.flatMap(({ field: { key } }, index) =>
-    [[1], { top: 1 }].flatMap((value) => {
-      const unshown = { [key]: value };
-      const others = drawn.slice(index + 1).map(({ field }) => ({ [field.key]: { top: 1 } }));
-      return [
-        ...shown.filter((one) => !(key in one)).map((beside) => ({ unshown, beside, count: 1 })),
-        ...others.map((beside) => ({ unshown, beside, count: 2 })),
-      ];
-    }),
-  );
-  for (const { unshown, beside, count } of pairs) {
-    const { parts } = partsOf({ ...unshown, ...beside });
-    const missing = [...told(beside), ...told(unshown)].filter((part) => !parts.includes(part));
-    const sentences = parts.filter((part) => part.includes(UNSHOWN) || part.includes(SIDES));
-    if (missing.length + sentences.length > 0 || parts.filter(isUnshown).length !== count) {
-      lost.push({ unshown, beside, parts, missing });
+  for (const unshown of [{ [key]: [1] }, { [key]: { top: 1 } }]) {
+    for (const { beside, count } of besides) {
+      const { parts } = partsOf({ ...unshown, ...beside });
+      const missing = [...told(beside), ...told(unshown)].filter((part) => !parts.includes(part));
+      const sentences = parts.filter((part) => part.includes(UNSHOWN) || part.includes(SIDES));
+      if (missing.length + sentences.length > 0 || parts.filter(isUnshown).length !== count) {
+        lost.push({ unshown, beside, parts, missing });
+      }
     }
   }
-  return { lost, shown: shown.length };
+  return lost;
 }
-type Keys = readonly string[];
+/** The cases of a place, one per key: all of them in one take seconds. `most`: fewer keys
+ * than have a value to try beside the others. */
+function besideCases(keys: ReturnType<typeof keysOf>, partsOf: PartsOf, most: number) {
+  let settings: Settings;
+  beforeAll(() => {
+    settings = settingsOf(keys, partsOf);
+  });
+  it('has rows with values to try beside each other', () => {
+    expect(settings.shown.length).toBeGreaterThan(most);
+  });
+  it.each(keys.map(({ field }) => field.key))('says the others beside a %s', (key) => {
+    expect(lostBeside(key, settings, partsOf)).toEqual([]);
+  });
+}
 
 /** The one row of `list` with a value, as it is drawn. */
 function drawnRow({ fields, values, context }: KeyRowList): RowSays {
@@ -419,27 +450,40 @@ describe('a section of the decoration tab', () => {
     return { wrong, tried };
   }
 
-  // Each engine is a case of its own: all four in one take seconds.
   const CASES = TYPES.flatMap((type) => Object.keys(ENGINES).map((engine) => [type, engine]));
-  it.each(CASES)('of a %s on an engine with %s says each value as its row does', (type, engine) => {
-    const { wrong, tried } = compare(engine, type, keysOf(surface(type)), wordsOf(type));
-    expect(wrong).toEqual([]);
-    expect(tried).toBeGreaterThan(surfaceKeys(surface(type)).length);
+  // A case per key: all of them in one take seconds.
+  describe.each(CASES)('of a %s on an engine with %s', (type, engine) => {
+    const keys = keysOf(surface(type));
+    it.each(keys.map((one) => [one.field.key, one] as const))(
+      'says each %s as its row does',
+      (_key, one) => {
+        expect(compare(engine, type, [one], wordsOf(type)).wrong).toEqual([]);
+      },
+    );
+
+    it('has rows for the values tried', () => {
+      const drawn = keys.filter(({ field: { key } }) =>
+        tab(type, { [key]: [1] }, ENGINES[engine](keys[0].field)).sections.some(({ fields }) =>
+          fields.some((one) => one.key === key),
+        ),
+      );
+      expect(drawn.length).toBeGreaterThan(keys.length / 2);
+    });
   });
 
-  it.each(CASES.filter(([, engine]) => ['every key', 'no key'].includes(engine)))(
-    'of a %s on an engine with %s names the others beside a value it cannot show',
+  describe.each(CASES.filter(([, engine]) => ['every key', 'no key'].includes(engine)))(
+    'of a %s on an engine with %s with a value it cannot show',
     (type, engine) => {
       const keys = keysOf(surface(type));
-      const { lost, shown } = lostBeside(keys, (style) => {
-        const { sections } = tab(type, style, ENGINES[engine](keys[0].field));
+      const capabilities = ENGINES[engine](keys[0].field);
+      const partsOf: PartsOf = (style) => {
+        const { sections } = tab(type, style, capabilities);
         return {
           parts: sections.flatMap(({ summary }) => summary.split('・')),
           rows: sections.flatMap(({ fields }) => fields.map(({ key }) => key)),
         };
-      });
-      expect(lost).toEqual([]);
-      expect(shown).toBeGreaterThan(1);
+      };
+      besideCases(keys, partsOf, 1);
     },
   );
 
@@ -677,74 +721,74 @@ describe('the style of the rows of a table', () => {
     readonly said: string;
     readonly held: string;
   }
-  /** Every value of every key in one place on one engine, each with a row. */
-  function* tried(
+  /** Every value of one key in one place on one engine, each with a row. */
+  function tried(
     engine: string,
+    { field, choices }: ReturnType<typeof keysOf>[number],
     rowsAt: (style: object, capabilities?: readonly string[]) => StyleRows,
-  ): Generator<Tried> {
-    for (const { field, choices } of keysOf({ kind: 'style' })) {
-      const { key } = field;
-      const capabilities = ENGINES[engine](field);
-      for (const value of [...valuesFor(field), ...choices]) {
-        const rows = rowsAt({ [key]: value }, capabilities);
-        const fields = rows.fields.filter((one) => one.key === key);
-        // The colour of the bands has none: the swatch shows it.
-        if (fields.length > 0) {
-          const row = drawnRow({ ...rows, fields });
-          const words = expected(row, field, value, STYLE_WORDS);
-          const bare = LABELLED.includes(key) && row.unshown === undefined;
-          const said = bare && !words.startsWith(row.label) ? `${row.label} ${words}` : words;
-          const held = heldBy({ ...rows, fields }, row);
-          yield { key, value, capabilities, rows, row, said, held };
-        }
+  ): readonly Tried[] {
+    const { key } = field;
+    const capabilities = ENGINES[engine](field);
+    return [...valuesFor(field), ...choices].flatMap((value) => {
+      const rows = rowsAt({ [key]: value }, capabilities);
+      const fields = rows.fields.filter((one) => one.key === key);
+      // The colour of the bands has none: the swatch shows it.
+      if (fields.length === 0) {
+        return [];
       }
-    }
+      const row = drawnRow({ ...rows, fields });
+      const words = expected(row, field, value, STYLE_WORDS);
+      const bare = LABELLED.includes(key) && row.unshown === undefined;
+      const said = bare && !words.startsWith(row.label) ? `${row.label} ${words}` : words;
+      const held = heldBy({ ...rows, fields }, row);
+      return [{ key, value, capabilities, rows, row, said, held }];
+    });
   }
-  const MOST = surfaceKeys({ kind: 'style' }).length * VALUES.length * 0.9;
-
-  const CASES = PLACES.flatMap(([name, ...place]) =>
-    Object.keys(ENGINES).map((engine) => [name, engine, place] as const),
+  const KEYS = keysOf({ kind: 'style' });
+  /** A case per key and engine: all keys in one take seconds. */
+  const KEY_CASES = Object.keys(ENGINES).flatMap((engine) =>
+    KEYS.map((one) => [engine, one.field.key, one] as const),
   );
-  it.each(CASES)(
-    '(%s) on an engine with %s says each value as its row does',
-    (_name, engine, [nodeOf, rowsOf, closedOf]) => {
-      const all = Array.from(
-        tried(engine, (style, capabilities) => rowsOf(nodeOf(style), capabilities)),
-        ({ rows, row, ...one }) => {
-          const read = readOf(nodeOf({ [one.key]: one.value }));
-          const table = { i18n, read, path: ITEM, capabilities: one.capabilities };
-          return { ...one, summary: closedOf(table, rows) };
-        },
-      );
-      const wrong = all.filter(
-        ({ summary, said, held }) => summary !== said || !summary.includes(held),
+  /** Fewer values than are tried of a key: of the colour of the bands those that are no
+   * text, of any other all. */
+  const most = (place: string, key: string) =>
+    place === 'banded' && key === 'backgroundColor' ? 9 : VALUES.length - 1;
+
+  describe.each(PLACES)('(%s)', (place, nodeOf, rowsOf, closedOf) => {
+    it.each(KEY_CASES)('on an engine with %s says each %s as its row does', (engine, key, one) => {
+      const all = tried(engine, one, (style, capabilities) => rowsOf(nodeOf(style), capabilities));
+      const said = all.map(({ rows, row, ...each }) => {
+        const read = readOf(nodeOf({ [key]: each.value }));
+        const table = { i18n, read, path: ITEM, capabilities: each.capabilities };
+        return { ...each, summary: closedOf(table, rows) };
+      });
+      const wrong = said.filter(
+        (each) => each.summary !== each.said || !each.summary.includes(each.held),
       );
       expect(wrong).toEqual([]);
-      expect(all.length).toBeGreaterThan(MOST);
-    },
-  );
+      expect(all.length).toBeGreaterThan(most(place, key));
+    });
 
-  it.each(CASES.filter(([, engine]) => ['every key', 'no key'].includes(engine)))(
-    '(%s) on an engine with %s names the others beside a value it cannot show',
-    (_name, engine, [nodeOf, rowsOf, closedOf]) => {
-      const keys = keysOf({ kind: 'style' });
-      const capabilities = ENGINES[engine](keys[0].field);
-      const { lost, shown } = lostBeside(keys, (style) => {
-        const node = nodeOf(style);
-        const rows = rowsOf(node, capabilities);
-        const table = { i18n, read: readOf(node), path: ITEM, capabilities };
-        // The colour of the bands has no row: the preset it makes is not of the rows.
-        const look = ['標準', '縞模様', 'カスタム'];
-        const parts = closedOf(table, rows).split('・');
-        return {
-          parts: parts.filter((one) => !look.includes(one)),
-          rows: rows.fields.map(({ key }) => key),
+    describe.each(['every key', 'no key'])(
+      'on an engine with %s with a value it cannot show',
+      (engine) => {
+        const capabilities = ENGINES[engine](KEYS[0].field);
+        const partsOf: PartsOf = (style) => {
+          const node = nodeOf(style);
+          const rows = rowsOf(node, capabilities);
+          const table = { i18n, read: readOf(node), path: ITEM, capabilities };
+          // The colour of the bands has no row: the preset it makes is not of the rows.
+          const look = ['標準', '縞模様', 'カスタム'];
+          const parts = closedOf(table, rows).split('・');
+          return {
+            parts: parts.filter((one) => !look.includes(one)),
+            rows: rows.fields.map(({ key }) => key),
+          };
         };
-      });
-      expect(lost).toEqual([]);
-      expect(shown).toBeGreaterThan(15);
-    },
-  );
+        besideCases(KEYS, partsOf, 15);
+      },
+    );
+  });
 
   // The list of rules has a chip for each value, in the words of the closed section; a
   // colour is a dot after its label.
@@ -771,11 +815,11 @@ describe('the style of the rows of a table', () => {
       return `${dot}${one.textContent}`;
     });
   }
-  it.each(Object.keys(ENGINES))(
-    '(rule) on an engine with %s has one chip for each value, as its row says it',
-    (engine) => {
-      const all = Array.from(tried(engine, ruleRows), ({ rows, row, said, ...one }) => {
-        const { key, value } = one;
+  it.each(KEY_CASES)(
+    '(rule) on an engine with %s has one chip for each %s, as its row says it',
+    (engine, key, one) => {
+      const all = tried(engine, one, ruleRows).map(({ rows, row, said, ...each }) => {
+        const { value } = each;
         // `said` is what the closed sections above are held to, whether the row shows the
         // value or not. A row without effect shows a text that is no color too.
         const dot =
@@ -783,24 +827,22 @@ describe('the style of the rows of a table', () => {
           typeof value === 'string' &&
           /^#[0-9a-f]{6}$/i.test(value);
         const chip = CHIPS[key]?.[JSON.stringify(value)] ?? (dot ? `●${row.label}` : said);
-        return { ...one, chip, chips: chipsOf(rows) };
+        return { ...each, chip, chips: chipsOf(rows) };
       });
       expect(all.filter(({ chip, chips }) => chips.join('|') !== chip)).toEqual([]);
-      expect(all.length).toBeGreaterThan(MOST);
+      expect(all.length).toBeGreaterThan(most('rule', key));
     },
   );
 
-  it.each(['every key', 'no key'])(
-    '(rule) on an engine with %s has a chip for the others beside a value it cannot show',
+  describe.each(['every key', 'no key'])(
+    '(rule) on an engine with %s with a value it cannot show',
     (engine) => {
-      const keys = keysOf({ kind: 'style' });
-      const capabilities = ENGINES[engine](keys[0].field);
-      const { lost, shown } = lostBeside(keys, (style) => {
+      const capabilities = ENGINES[engine](KEYS[0].field);
+      const partsOf: PartsOf = (style) => {
         const rows = ruleRows(style, capabilities);
         return { parts: chipsOf(rows), rows: rows.fields.map(({ key }) => key) };
-      });
-      expect(lost).toEqual([]);
-      expect(shown).toBeGreaterThan(15);
+      };
+      besideCases(KEYS, partsOf, 15);
     },
   );
 });

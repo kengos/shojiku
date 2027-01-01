@@ -158,6 +158,11 @@ const labels = (root: HTMLElement) =>
     root.querySelectorAll('[data-field-row] [id$="-label"]'),
     (label) => label.textContent,
   );
+/** The `?` of the rows that are named by their row. */
+const helpOfRows = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll('[data-field-row] button[aria-label^="About "]'), (button) =>
+    button.getAttribute('aria-label'),
+  );
 const field = (root: HTMLElement, name: string) =>
   within(root).getByRole('textbox', { name }) as HTMLInputElement;
 const select = (root: HTMLElement, name: string) =>
@@ -312,7 +317,10 @@ describe('the rows', () => {
   it('say that a vertical alignment passes over vertical text, where a cell can have that', () => {
     draw({ rule: '' });
     for (const place of ['row', 'stripe', 'rule'] as const) {
-      press('About Vertical alignment', goTo(place));
+      const root = goTo(place);
+      // No other row says it: of them only the opacity has such a `?`.
+      expect(helpOfRows(root)).toEqual(['About Vertical alignment', 'About Opacity']);
+      press('About Vertical alignment', root);
       expect(
         screen.getByText('It has no effect in cells whose text runs vertically.'),
       ).not.toBeNull();
@@ -321,6 +329,15 @@ describe('the rows', () => {
     expect(
       within(goTo('header')).queryByRole('button', { name: 'About Vertical alignment' }),
     ).toBeNull();
+  });
+});
+
+describe('the ? of a section', () => {
+  it('is there beside a value without effect, while other rows have one', () => {
+    draw({ header: 'overflow: hidden', row: 'textDecoration: underline' });
+    for (const title of ['Header row format', 'Body row format']) {
+      expect(screen.getByRole('button', { name: `About ${title}` })).not.toBeNull();
+    }
   });
 });
 
@@ -469,6 +486,27 @@ describe('an engine without some of the keys', () => {
     expect(document.activeElement?.textContent).toMatch(/^Named styles/);
     expect(doc()).toBe(source({}));
     expect(sectionIds()).toEqual(['table.styleNames']);
+  });
+
+  it('moves the focus to the section that takes the place of one that goes', () => {
+    draw(
+      {
+        table: 'fontSize: 9',
+        header: 'color: "#ff0000"',
+        row: 'fontSize: 9',
+        stripe: 'fontStyle: italic',
+      },
+      OLD,
+    );
+    expect(sectionIds()).toEqual([
+      'table.style',
+      'table.text',
+      'table.headerBand',
+      'table.bodyBand',
+      'table.styleNames',
+    ]);
+    press('Clear Color', goTo('header'));
+    expect(document.activeElement).toBe(toggle('table.bodyBand'));
   });
 
   it('names no style closed that is not there open', () => {
