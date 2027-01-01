@@ -419,8 +419,10 @@ definitions
   next row's where the row went away with its value, to the disclosure's or
   the section's heading after the last row, and to a field of the same form where
   that heading went away too. An object goes with its last key, but for one the
-  engine refuses the item without, such as the `box` of a rectangle: that one stays,
-  empty, whichever op removes the key (a row, a field made by hand, a fix, an answer
+  engine refuses the item without, such as the `box` of a rectangle, and for an entry
+  under a name the author gave (a named style, a named format, a data item, a
+  declaration of `bindings`), which the rest may refer to: that one stays, empty, in
+  its place, whichever op removes the key (a row, a field made by hand, a fix, an answer
   of the AI copilot). The rule is `removeKey`'s, in `designer-core`, and no caller
   repeats it. What a field made by hand cannot edit where the item is (a top or
   bottom margin of a table directly in a flowing body; the place, size, spacing and

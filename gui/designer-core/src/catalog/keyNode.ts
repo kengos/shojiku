@@ -16,7 +16,7 @@ export function shapeNode(shape: string): CatalogNode | undefined {
 
 /** The shape `node` refers to, through every reference; `node` itself where it
  * is no reference. */
-function referred(node: CatalogNode | undefined): CatalogNode | undefined {
+export function referred(node: CatalogNode | undefined): CatalogNode | undefined {
   return node?.$ref === undefined ? node : referred(defNode(node.$ref));
 }
 

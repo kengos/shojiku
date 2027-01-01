@@ -1212,6 +1212,11 @@ platform binaries.
   stack, and of the body to flowing, removes the span or the Y of such a rectangle,
   which it used to leave in the file. "Fix" in the diagnostics leaves the `box`, too,
   and the `cell` or `item` of a repeat that held only the keys it removes.
+- **A named style whose last setting is removed in the Designer stays, without
+  settings,** in its place and with its comment; it used to disappear from the file
+  while items still named it. A data item whose last key is removed, such as its label,
+  stays too, and so does a declaration of `bindings` or, where an edit of the AI copilot
+  removes its last key, a named format. Deleting one works as before.
 - **"More settings" of a named style and of the document defaults uses the
   section names of the item panel.** Letter spacing, underline and vertical
   alignment are under "Text", overflow is under "Overflow", the border is under

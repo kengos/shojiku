@@ -66,11 +66,14 @@ files and `e2e/` excluded, with NO waiver list.
   `putValue` rewrite (the rewrite re-serializes sibling entries and
   DESTROYS their comments). The `keys` surface is AI-parity-public so it
   is capped (`MAX_KEY_DEPTH`, `setStrings` `MAX_STRING_VALUES`).
+- `emptiedMap.ts` — `staysEmpty(doc, parent, path, keys)`: whether a map whose last key
+  an op took stays as `{}`: one its item needs (`itemKeyFacts` of the type the item
+  states, such as the `box` of a `rect`), or an entry its author named, in either
+  document (`catalog/givenName.ts`).
 - `keyOps.ts` — the five map-key ops. `setScalar`/`setStrings`/`putValue`
   auto-create missing intermediate maps (a key whose value is null
   counts as missing: `opCreate.ts`); `removeKey` prunes maps left
-  empty, except one an alias elsewhere uses and one the item needs (`needsKey`:
-  `itemKeyFacts` of the type the item states, such as the `box` of a `rect`),
+  empty, except one an alias elsewhere uses and the ones `emptiedMap.ts` names,
   which stay as `{}`; a map its `keys` name goes all the same.
   `removeKey` with `unlessAliased: true` succeeds without removing when an
   alias elsewhere uses the value, a part of it or what contains it, or when
@@ -239,12 +242,16 @@ files and `e2e/` excluded, with NO waiver list.
     `tsconfig.base.json`; the gui container mounts the whole repo, and
     `gui/designer-app/Dockerfile` COPYs the one file into its app stage),
     read lazily inside each function so a bundle calling none of them drops
-    the JSON (one that applies ops has it: `needsKey` in `keyOps.ts`); the typed `$defs` view (`defs`, `CatalogNode` = the JSON
+    the JSON (one that applies ops has it: `emptiedMap.ts`); the typed `$defs` view (`defs`, `CatalogNode` = the JSON
     Schema + `x-shojiku-*` keywords the reads look at, `ObjectNode`) and its
     lookups: `itemBranch`, `itemTypes()` (the item `type:` values in
     `Item.oneOf` order; the designer's `gallery/` reads it), `refName`, `defNode` (a `$ref` → its `$defs`
     node, `undefined` for an unknown or prototype-only name), `isRequired(node, key)` and
     `ownEntry(map, key)` (an own key of a keyword's map, else `undefined`).
+  - `givenName.ts` — `isGivenName(shape, keys)`: whether the last of `keys`, followed from
+    an object of `shape`, is a name the author gave and no key of the engine's: an entry of
+    `styles`, `formats`, `bindings` or a definition's `properties`, by the
+    `additionalProperties` of the map it is in.
   - `styleSurface.ts` — `StyleSurface`, every place a `style:` is written:
     `style` / `defaultsStyle` / `itemStyle` of a `type`, with `spans` /
     `frameStyle` / `markStyle` / `lineStyle` / `spanStyle` / `tableStyle` of a
