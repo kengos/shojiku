@@ -99,8 +99,8 @@ function refSpec(
   return spec.kind === 'enum' ? { choice: name, ...spec } : spec;
 }
 
-/** Whether a value of any of `arms` is a number or any text: an input shows both as
- * they are, and what it writes is a text. */
+/** Whether a value of any of `arms` is a number or any text: an input can show
+ * both, and what it writes is a text. */
 function isNumberOrText(
   arms: readonly CatalogNode[],
   composites: CompositeNames,

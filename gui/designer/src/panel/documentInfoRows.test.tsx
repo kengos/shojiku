@@ -132,6 +132,7 @@ describe('the document info', () => {
   it('suggests the languages of the Designer, and takes any other', () => {
     open(BODY);
     expect(suggested('Language')).toEqual(LOCALES.map((locale) => locale.tag));
+    expect(suggested('Language')).toContain('en-GB');
     type('Language', 'fr-CA');
     expect(doc()).toContain('language: fr-CA');
   });
@@ -238,7 +239,9 @@ describe('the locale and the currency', () => {
       ...new Set(LOCALES.map((locale) => locale.engineLocale)),
       ...ENGINE_ONLY_LOCALES,
     ]);
+    expect(suggested('Locale')).toContain('th-TH');
     expect(suggested('Currency')).toEqual(CURRENCY_SUGGESTIONS);
+    expect(suggested('Currency').slice(0, 3)).toEqual(['JPY', 'USD', 'EUR']);
   });
 
   it('says behind the ? of the locale that the preview does not follow it', () => {
