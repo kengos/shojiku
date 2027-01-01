@@ -1443,7 +1443,7 @@ export const en: LanguageCatalog = {
     'docMeta.keywords': 'Keywords',
     'docMeta.authors': 'Authors',
     'docMeta.language': 'Language',
-    'docMeta.languageHint': 'Left empty, the document locale above is used.',
+    'docMeta.languageHint': 'Left empty, the locale of the document is used.',
     'docMeta.addEntry': 'Type to add',
     'docMeta.remove': 'Remove',
     'docMeta.unset': 'Not set',

@@ -140,7 +140,7 @@ describe('the document info', () => {
     ['Template name', /^Used as the PDF's title .* when Title is empty\./],
     ['Template version', /^For your own records/],
     ['Title', 'The template name is used when this is empty.'],
-    ['Language', 'Left empty, the document locale above is used.'],
+    ['Language', 'Left empty, the locale of the document is used.'],
   ])('says behind the ? of the %s what it is', (name, words) => {
     open(BODY);
     expect(screen.queryByText(words)).toBeNull();

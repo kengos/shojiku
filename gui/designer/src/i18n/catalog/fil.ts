@@ -1236,7 +1236,7 @@ export const fil: LanguageCatalog = {
     'docMeta.keywords': 'Mga keyword',
     'docMeta.authors': 'Mga may-akda',
     'docMeta.language': 'Wika',
-    'docMeta.languageHint': 'Kapag walang laman, ginagamit ang locale sa itaas.',
+    'docMeta.languageHint': 'Kapag walang laman, ginagamit ang locale ng dokumento.',
     'docMeta.addEntry': 'Mag-type para magdagdag',
     'docMeta.remove': 'Alisin',
     'docMeta.unset': 'Hindi nakatakda',

@@ -1458,7 +1458,7 @@ export const ja: LanguageCatalog = {
     'docMeta.keywords': 'キーワード',
     'docMeta.authors': '作成者',
     'docMeta.language': '言語',
-    'docMeta.languageHint': '空のときは、上のロケールが使われます。',
+    'docMeta.languageHint': '空のときは、文書のロケールが使われます。',
     'docMeta.addEntry': '入力して追加',
     'docMeta.remove': '削除',
     'docMeta.unset': '未設定',

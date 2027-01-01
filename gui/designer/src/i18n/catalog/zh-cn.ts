@@ -1344,7 +1344,7 @@ export const zhCn: LanguageCatalog = {
     'docMeta.keywords': '关键词',
     'docMeta.authors': '作者',
     'docMeta.language': '语言',
-    'docMeta.languageHint': '留空时会使用上方的区域设置。',
+    'docMeta.languageHint': '留空时会使用文档的区域设置。',
     'docMeta.addEntry': '输入以添加',
     'docMeta.remove': '移除',
     'docMeta.unset': '未设置',

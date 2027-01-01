@@ -1185,7 +1185,7 @@ export const hi: LanguageCatalog = {
     'docMeta.keywords': 'कीवर्ड',
     'docMeta.authors': 'लेखक',
     'docMeta.language': 'भाषा',
-    'docMeta.languageHint': 'खाली छोड़ने पर ऊपर का लोकेल उपयोग होता है।',
+    'docMeta.languageHint': 'खाली छोड़ने पर दस्तावेज़ का लोकेल उपयोग होता है।',
     'docMeta.addEntry': 'जोड़ने के लिए टाइप करें',
     'docMeta.remove': 'हटाएँ',
     'docMeta.unset': 'सेट नहीं',

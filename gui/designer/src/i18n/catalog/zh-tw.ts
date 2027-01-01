@@ -1345,7 +1345,7 @@ export const zhTw: LanguageCatalog = {
     'docMeta.keywords': '關鍵字',
     'docMeta.authors': '作者',
     'docMeta.language': '語言',
-    'docMeta.languageHint': '留空時會使用上方的地區設定。',
+    'docMeta.languageHint': '留空時會使用文件的地區設定。',
     'docMeta.addEntry': '輸入以新增',
     'docMeta.remove': '移除',
     'docMeta.unset': '未設定',
