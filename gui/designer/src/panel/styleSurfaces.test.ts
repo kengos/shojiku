@@ -9,7 +9,6 @@ import {
   overflowKeyOf,
   paddingOffered,
   sectionHelpKey,
-  textHelpKey,
 } from './styleSurfaces';
 
 describe('styleSurfaces', () => {
@@ -33,9 +32,10 @@ describe('styleSurfaces', () => {
   });
 
   it('explains the text section only where it does something unexpected', () => {
-    expect(textHelpKey('container')).toBe('panel.itemSection.text.inheritHelp');
-    expect(textHelpKey('char_grid')).toBe('panel.itemSection.text.charGridHelp');
-    expect(textHelpKey('text')).toBeUndefined();
+    expect(sectionHelpKey('text', 'container')).toBe('panel.itemSection.text.inheritHelp');
+    expect(sectionHelpKey('text', 'char_grid')).toBe('panel.itemSection.text.charGridHelp');
+    expect(sectionHelpKey('text', 'table')).toBe('panel.tableSection.text.help');
+    expect(sectionHelpKey('text', 'text')).toBeUndefined();
   });
 
   it('explains the overflow of a type by the key it takes, and a list’s text', () => {
@@ -43,6 +43,13 @@ describe('styleSurfaces', () => {
     expect(sectionHelpKey('overflow', 'container')).toBe('panel.itemSection.overflow.overflowHelp');
     expect(sectionHelpKey('overflow', 'list')).toBeUndefined();
     expect(sectionHelpKey('text', 'list')).toBe('panel.itemSection.text.listHelp');
+  });
+
+  it('says what vertical writing on a container and a table reaches', () => {
+    expect(sectionHelpKey('typesetting', 'container')).toBe(
+      'panel.itemSection.typesetting.inheritHelp',
+    );
+    expect(sectionHelpKey('typesetting', 'table')).toBe('panel.itemSection.typesetting.tableHelp');
     expect(sectionHelpKey('typesetting', 'text')).toBeUndefined();
   });
 

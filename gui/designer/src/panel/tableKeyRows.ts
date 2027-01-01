@@ -9,6 +9,7 @@ import { COMPOSITES } from './schema/composites';
 import { type FieldValues, partValues } from './schema/fieldEdit';
 import { sectionKeys } from './schema/keyPlaces';
 import type { KeyRowChoice, KeyRowList } from './schema/keyRowList';
+import { styleRows } from './schema/styleRows';
 import type { Translate } from './styleLabels';
 import { readTableSettings } from './tableSettingsModel';
 
@@ -33,6 +34,26 @@ export const TABLE_KEY_ROWS = {
     section: 'style',
   }),
 };
+
+/** The fill of the table itself: its row is not with those of the border, which the
+ * catalog's sections put it with, but with the look of the table, the place to shade
+ * its rows. */
+export const TABLE_FILL = 'backgroundColor';
+
+/** The row of the table's own fill. The engine draws none, so there is one only while
+ * the document has it, and it says where to set a fill instead: with the table styles,
+ * which are there on an engine that takes a style of a table. */
+export function tableFillRow(t: Translate, props: Parameters<typeof styleRows>[1]): KeyRowList {
+  const { fields, values, context } = styleRows(t, props, {});
+  const note = hasCapability(props.capabilities, 'table.style')
+    ? t('panel.tableStyle.fillIgnored')
+    : undefined;
+  return {
+    fields: fields.filter(({ key }) => key === TABLE_FILL),
+    values,
+    context: { ...context, removableNote: () => note },
+  };
+}
 
 /** The row of the `row.minHeight` of the table at `path`, under the height of
  * its fixed rows; `undefined` while the rows are auto, or where the engine has

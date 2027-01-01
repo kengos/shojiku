@@ -33,6 +33,8 @@ interface CatalogDocument {
 }
 
 const PATH = 'sections.body.items[0]';
+/** What an engine lists that takes a `style` on a shape and a form mark. */
+const SHAPES = 'style.shapes.unified';
 
 /** Each type drawn this way, as an item with nothing set. */
 const TYPES = {
@@ -393,17 +395,36 @@ describe('an engine without a key', () => {
   });
 
   it('keeps the picture alone, and the line type out of it', () => {
-    open(source('rect', ['borderStyle: dashed']), ['style.border', 'style.border.sides']);
+    open(source('rect', ['borderStyle: dashed']), [SHAPES, 'style.border', 'style.border.sides']);
     expect(titles()).toEqual(['Fill and border', 'Styles']);
     expect(screen.getByRole('button', { name: 'Top border' })).toBeTruthy();
     expect(rows()).toEqual(['Border type']);
   });
 
   it('leaves the line type to the picture that edits it', () => {
-    open(source('rect', ['borderStyle: dashed']), ['style.border', 'style.borderStyle']);
+    open(source('rect', ['borderStyle: dashed']), [SHAPES, 'style.border', 'style.borderStyle']);
     expect(rows()).toEqual([]);
     expect(screen.getByLabelText('Line type')).toBeTruthy();
   });
+
+  it.each(['rect', 'ellipse', 'checkbox'] as const)(
+    'that takes no style on a %s has rows only to remove what is set',
+    (type) => {
+      const older = [
+        ...['style.backgroundColor', 'style.border', 'style.border.sides', 'style.borderStyle'],
+        ...['style.borderRadius', 'style.opacity'],
+      ];
+      open(source(type, ['backgroundColor: "#ff0000"', 'borderWidth: 1']), older);
+      expect(titles()).toEqual(['Fill and border', 'Styles']);
+      expect(rows()).toEqual(['Background', 'Border width']);
+      expect(screen.getAllByText('This setting has no effect here.')).toHaveLength(2);
+      expect(screen.queryByRole('button', { name: 'Top border' })).toBeNull();
+      press('Clear Background');
+      press('Clear Border width');
+      expect(titles()).toEqual(['Styles']);
+      expect(doc()).toBe(source(type));
+    },
+  );
 });
 
 describe('a value the panel cannot change', () => {
@@ -437,7 +458,7 @@ describe('the focus after ×', () => {
   });
 
   it('is on its own section when only the row went away', () => {
-    open(source('rect', ['borderStyle: dashed']), ['style.border']);
+    open(source('rect', ['borderStyle: dashed']), [SHAPES, 'style.border']);
     press('Clear Border type');
     expect(document.activeElement).toBe(toggle('Fill and border'));
   });

@@ -34,15 +34,8 @@ function Harness({ text, capabilities }: PanelProps) {
 const toggles = (expanded: boolean) =>
   document.querySelectorAll(`h3 button[aria-expanded="${expanded}"]`);
 
-/** What the section `title` says while closed, for an item with `style`. */
-function closed(
-  title: string,
-  type: keyof typeof ITEMS,
-  style: string,
-  capabilities?: readonly string[],
-) {
-  const named = 'styles: { s: { borderWidth: 3 } }\n';
-  const text = named + flowDocument(`{ ${ITEMS[type]}, style: { ${style} } }`);
+/** What the section `title` says while closed, for the item of the document `text`. */
+function closedIn(title: string, text: string, capabilities?: readonly string[]) {
   render(<Harness text={text} capabilities={capabilities} />);
   fireEvent.click(screen.getByRole('tab', { name: 'Style' }));
   for (const toggle of toggles(true)) {
@@ -52,6 +45,18 @@ function closed(
     Array.from(toggle.querySelectorAll('span'), (part) => part.textContent),
   );
   return said.find(([name]) => name === title)?.[1];
+}
+
+/** The same for an item with `style`. */
+function closed(
+  title: string,
+  type: keyof typeof ITEMS,
+  style: string,
+  capabilities?: readonly string[],
+) {
+  const named = 'styles: { s: { borderWidth: 3 } }\n';
+  const text = named + flowDocument(`{ ${ITEMS[type]}, style: { ${style} } }`);
+  return closedIn(title, text, capabilities);
 }
 
 describe('a closed section', () => {
@@ -175,16 +180,64 @@ describe('a closed section', () => {
     expect(closed(title, 'table', style)).toBe(said);
   });
 
+  // The picture of the border has no words for these, but they are set.
   it.each([
-    ['borderRadius: 4', BORDER, 'Grid 0.5pt (default)'],
+    ['Border', 'table', 'borderWidth: abc', undefined],
+    ['Border', 'table', 'borderWidth: [ 1 ]', undefined],
+    ['Border', 'table', 'borderWidth: "2"', undefined],
+    ['Fill and border', 'container', 'borderWidth: abc', undefined],
+    ['Fill and border', 'container', 'borderWidth: 0', undefined],
+    ['Fill and border', 'container', 'borderColor: "#ff0000"', undefined],
+    ['Fill and border', 'container', 'borderStyle: dashed', undefined],
     [
-      'borderRadius: 4',
-      [...BORDER, 'style.borderRadius'],
-      'Grid 0.5pt (default) · Corner radius 4pt',
+      'Fill and border',
+      'container',
+      'borderWidth: abc, backgroundColor: "#ffffff"',
+      'Fill #ffffff',
     ],
-    ['borderStyle: dashed', BORDER, 'Grid 0.5pt (default)'],
-    ['borderWidth: 1, borderStyle: dashed', BORDER, 'Grid 1pt'],
-    ['borderStyle: dashed', [...BORDER, 'style.borderStyle'], 'Grid 0.5pt (default) · Dashed'],
+    ['Fill and border', 'container', 'borderWidth: ~', 'Not set'],
+    ['Fill and border', 'container', '', 'Not set'],
+    // Another section says nothing of the border.
+    ['Text', 'container', 'borderWidth: 1', 'Not set'],
+  ] as const)(
+    '%s of a %s with %s says "Not set" only where nothing is',
+    (title, type, style, said) => {
+      expect(closed(title, type, style)).toBe(said);
+    },
+  );
+
+  it('of the border of a table has no words for a width of a named style that is none', () => {
+    const text = `styles: { s: { borderWidth: abc } }\n${flowDocument(`{ ${ITEMS.table}, styleNames: [ s ] }`)}`;
+    expect(closedIn('Border', text)).toBeUndefined();
+  });
+
+  it.each(['borderWidth: abc', 'borderColor: "#ff0000"'])(
+    'of a fill has no words for %s of a named style, which the picture shows',
+    (named) => {
+      const text = `styles: { s: { ${named} } }\n${flowDocument(`{ ${ITEMS.container}, styleNames: [ s ] }`)}`;
+      expect(closedIn('Fill and border', text, BORDER)).toBeUndefined();
+    },
+  );
+
+  it('of a fill says that nothing is set where the picture has no line type to show', () => {
+    const text = `styles: { s: { borderStyle: dashed } }\n${flowDocument(`{ ${ITEMS.container}, styleNames: [ s ] }`)}`;
+    expect(closedIn('Fill and border', text, BORDER)).toBe('Not set');
+  });
+
+  const TABLE_BORDER = ['table.style', ...BORDER];
+
+  it.each([
+    ['borderRadius: 4', TABLE_BORDER, 'Grid 0.5pt (default) · Corner radius 4pt'],
+    // An engine with a border and no line types: the picture leaves the key out.
+    ['borderStyle: dashed', TABLE_BORDER, 'Grid 0.5pt (default) · Border type Dashed'],
+    ['borderWidth: 1, borderStyle: dashed', TABLE_BORDER, 'Grid 1pt · Border type Dashed'],
+    [
+      'borderStyle: dashed',
+      [...TABLE_BORDER, 'style.borderStyle'],
+      'Grid 0.5pt (default) · Dashed',
+    ],
+    // An engine that takes no style of a table has no picture: each key has a row.
+    ['borderWidth: 1, borderRadius: 4', BORDER, 'Border width 1pt · Corner radius 4pt'],
   ])('Border of a table with %s on an engine with %j says %s', (style, capabilities, said) => {
     expect(closed('Border', 'table', style, capabilities)).toBe(said);
   });

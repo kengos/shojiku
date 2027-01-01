@@ -2,12 +2,16 @@
 // one (`spanConversion.ts`): which of the item's settings the engine treats
 // differently once it holds spans.
 
-import { inertValues, type ReadFn } from '@shojiku/designer-core';
+import {
+  inertValues,
+  type ReadFn,
+  type StyleSurface,
+  styleKeyCondition,
+} from '@shojiku/designer-core';
 import { cascadeFor } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { styleTarget } from './schema/styleTarget';
-import { verticalIn } from './styleCondition';
-import { keyActs } from './typesettingModel';
+import { conditionHolds, verticalIn } from './styleCondition';
 
 /** What changes in the engine's hands once this item holds spans:
  *  - `shrink` / `ellipsis` — the item's `textOverflow` (one value, so at most
@@ -17,19 +21,23 @@ import { keyActs } from './typesettingModel';
  *    text with spans in the direction this one runs. */
 export type ConversionCause = 'shrink' | 'ellipsis' | 'hanging';
 
+const SPANS_TEXT: StyleSurface = { kind: 'itemStyle', type: 'text', spans: true };
+
 /** The causes that apply to the plain item at `path`, in a fixed order. */
 export function conversionCauses(read: ReadFn, path: string): readonly ConversionCause[] {
   const ctx = cascadeFor(read, styleTarget(read, path));
   const out: ConversionCause[] = [];
   const overflow = effectiveValueIn(ctx, 'textOverflow').value;
-  const inert = inertValues({ kind: 'itemStyle', type: 'text', spans: true }, 'textOverflow');
+  const inert = inertValues(SPANS_TEXT, 'textOverflow');
   if ((overflow === 'shrink' || overflow === 'ellipsis') && inert.includes(overflow)) {
     out.push(overflow);
   }
-  const vertical = verticalIn(ctx) === true;
   const hanging = effectiveValueIn(ctx, 'hangingPunctuation').value;
-  const spansText = { type: 'text', hasSpans: true, vertical };
-  if (hanging !== '' && hanging !== 'none' && !keyActs(spansText, 'hangingPunctuation')) {
+  const acts = conditionHolds(
+    styleKeyCondition(SPANS_TEXT, 'hangingPunctuation'),
+    verticalIn(ctx) === true,
+  );
+  if (hanging !== '' && hanging !== 'none' && !acts) {
     out.push('hanging');
   }
   return out;

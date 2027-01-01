@@ -4,8 +4,7 @@
 // over five different key paths: the header row, the body rows, one column's
 // cells (`ColumnForm`), one row-condition rule, and one header group — because
 // they are the same `Style` properties in each case; only the path the caller
-// writes to differs. The table's own 「文字」 section renders it too, without the
-// background (a table fill is never painted).
+// writes to differs.
 //
 // Every control shows its CASCADE-EFFECTIVE state, the format toolbar's
 // semantics rather than the item's bare own keys: a column whose row band is
@@ -53,10 +52,9 @@ export const TABLE_VALIGN_CAPABILITY = 'table.header.style.verticalAlign';
 
 /** The capability an engine declares when a body cell falls back to a matching
  * rule, the body band and the table for its `verticalAlign` (and a label and a
- * header group to the table): the gate on the control for the body band, a rule
- * and the table's own 「文字」 section. An older engine centres a body cell unless
- * its column says otherwise, so there those three controls would change
- * nothing. */
+ * header group to the table): the gate on the control for the body band and a
+ * rule. An older engine centres a body cell unless its column says otherwise, so
+ * there those two controls would change nothing. */
 export const TABLE_BODY_VALIGN_CAPABILITY = 'table.style.verticalAlign';
 
 /** Whether a header band, a column or a header group takes a vertical alignment. */
@@ -64,22 +62,19 @@ export function headerValignOffered(capabilities: readonly string[] | undefined)
   return hasCapability(capabilities, TABLE_VALIGN_CAPABILITY);
 }
 
-/** Whether the body band, a rule or the table itself takes one. */
+/** Whether the body band or a rule takes one. */
 export function bodyValignOffered(capabilities: readonly string[] | undefined): boolean {
   return hasCapability(capabilities, TABLE_BODY_VALIGN_CAPABILITY);
 }
 
 /** What the band's HOST decides about the control set — one bundle, so every
- * caller states the same three facts about where it sits. */
+ * caller states the same facts about where it sits. */
 export interface BandFieldsHost {
   /** The host's font families, offered as the family field's suggestions. */
   readonly fontFamilies: readonly string[];
   /** Whether this host's vertical alignment reaches the page
    * (`headerValignOffered` / `bodyValignOffered`). */
   readonly verticalAlign: boolean;
-  /** Whether the background control belongs here — false for the table's own
-   * style, which the engine never paints. */
-  readonly fill: boolean;
   /** Whether the type controls (family, size, bold, italic, colour) belong
    * here — false for a QR-code or image column, whose cells carry no text.
    * Absent = shown. Hidden controls leave any authored value in the file. */
@@ -93,8 +88,7 @@ export interface TableBandFieldsProps {
    * entry's or the GROUP's for those. */
   readonly path: string;
   /** The key prefix under `path` this band owns: `['header', 'style']`,
-   * `['row', 'style']`, or `['style']` for a column, a rule, a group and the
-   * table itself. */
+   * `['row', 'style']`, or `['style']` for a column, a rule and a group. */
   readonly keys: readonly string[];
   readonly host: BandFieldsHost;
   readonly onOp: (op: Op | null) => void;
@@ -148,20 +142,18 @@ export function TableBandFields({ ctx, path, keys, host, onOp }: TableBandFields
           </BandField>
         </>
       ) : null}
-      {host.fill ? (
-        <BandField effective={background} unread={unreadColor(background.value)}>
-          {(describedBy) => (
-            <SwatchRow
-              label={t('panel.field.backgroundColor')}
-              describedBy={describedBy}
-              value={background.value}
-              onCommit={(value) =>
-                onOp(comboWire(path, at('backgroundColor'), background, value, false))
-              }
-            />
-          )}
-        </BandField>
-      ) : null}
+      <BandField effective={background} unread={unreadColor(background.value)}>
+        {(describedBy) => (
+          <SwatchRow
+            label={t('panel.field.backgroundColor')}
+            describedBy={describedBy}
+            value={background.value}
+            onCommit={(value) =>
+              onOp(comboWire(path, at('backgroundColor'), background, value, false))
+            }
+          />
+        )}
+      </BandField>
       <BandField effective={align}>
         {(describedBy) => (
           <div className="mt-2 mb-2">

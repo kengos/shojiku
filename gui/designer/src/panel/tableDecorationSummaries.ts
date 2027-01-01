@@ -82,8 +82,8 @@ function valignPart(i18n: SummaryI18n, band: BandView, offered: boolean): string
   return offered ? valignLabel(i18n.t, band.verticalAlign) : '';
 }
 
-/** The type-face parts of a band — family, size, italic — which the table's
- * own 「文字」 section summarises by themselves. */
+/** The type-face parts of a band — family, size, italic — which the text
+ * section of an item summarises by themselves. */
 function typeParts(i18n: SummaryI18n, band: BandView): readonly string[] {
   return [
     band.fontFamily,
@@ -93,12 +93,10 @@ function typeParts(i18n: SummaryI18n, band: BandView): readonly string[] {
 }
 
 /** The text settings of one style as AUTHORED, each the words of its key: the type
- * face, weight, colour and alignment, and the vertical alignment where the engine
- * honours it (the same gate as `bandSummary`'s). */
+ * face, weight, colour and the two alignments. */
 export function bandTextParts(
   i18n: SummaryI18n,
   band: BandView,
-  verticalAlign: boolean,
   wording: Wording = styleOptionLabel,
 ): readonly SummaryPart[] {
   const { t } = i18n;
@@ -110,7 +108,7 @@ export function bandTextParts(
     { key: 'fontWeight', words: styleOptionLabel(t, 'fontWeight', band.fontWeight) },
     ownPart('color', band.color, (value) => t('panel.tableSection.band.color', { value })),
     { key: 'textAlign', words: wording(t, 'textAlign', band.textAlign) },
-    { key: 'verticalAlign', words: valignPart(i18n, band, verticalAlign) },
+    { key: 'verticalAlign', words: valignLabel(t, band.verticalAlign) },
   ];
 }
 

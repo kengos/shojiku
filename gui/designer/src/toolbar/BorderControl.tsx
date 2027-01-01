@@ -24,7 +24,7 @@ export function BorderControl({
   isTable,
 }: {
   readonly view: BorderView;
-  readonly radius: RadiusView;
+  readonly radius: RadiusView | undefined;
   readonly path: string;
   readonly controller: EditorController;
   readonly capabilities?: readonly string[];

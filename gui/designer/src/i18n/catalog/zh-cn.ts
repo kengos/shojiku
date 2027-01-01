@@ -866,7 +866,6 @@ export const zhCn: LanguageCatalog = {
     'panel.field.visuallyHidden': '隐藏标题行',
     'panel.tableStyle.fillIgnored':
       '此填充不会绘制在表格上。要给行上色，请使用下面的「表格样式」。',
-    'panel.tableStyle.fillClear': '删除填充',
     'panel.tableStyle.headerHiddenIgnored':
       '表头行不在页面上显示，因此以下设置都不会绘制。设置会保留，取消勾选后即可恢复。',
     'panel.tableStyle.preset.plain': '标准',
@@ -1093,7 +1092,6 @@ export const zhCn: LanguageCatalog = {
     'panel.itemSection.typesetting.tableHelp':
       '这些设置应用于每个单元格的文字（列或行已单独设置的除外）。',
     'panel.itemSection.typesetting.markVertical': '文字为竖排时，不会绘制此文字的圆圈。',
-    'panel.itemSection.typesetting.invalidOwn': '无效值（选“{notSet}”即可删除）',
     'panel.field.writingMode': '书写方向',
     'panel.field.textOrientation': '字符方向',
     'panel.field.textCombineUpright': '竖排内横排',

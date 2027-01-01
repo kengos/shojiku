@@ -356,11 +356,11 @@ describe('a table\u2019s letter spacing', () => {
     expect(screen.queryAllByRole('textbox', { name: 'Letter spacing' })).toHaveLength(count);
   });
 
-  it('leaves an alignment the engine does not have out of the closed section', () => {
+  it('says an alignment the engine does not have while the section is closed', () => {
     const style = '{ fontSize: 12, verticalAlign: middle }';
     const table = `{ type: table, data: { key: rows }, columns: [], style: ${style} }`;
     open(doc(table), ['table.style']);
-    expect(screen.getByText('12pt')).not.toBeNull();
+    expect(screen.getByText('12pt · Middle')).not.toBeNull();
   });
 
   it('sets the letter spacing every cell inherits from the table text section', () => {
@@ -377,7 +377,7 @@ describe('a table\u2019s letter spacing', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Text (whole table)' }));
     expect(screen.getByText('mm, em too; no %')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Text (whole table)' }));
-    // A table draws no decoration line or vertical alignment of its own here.
+    // A table draws no decoration line.
     fireEvent.click(screen.getByRole('button', { name: 'Text (whole table)' }));
     expect(screen.queryByRole('checkbox', { name: 'Underline' })).toBeNull();
   });

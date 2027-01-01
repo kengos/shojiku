@@ -1420,7 +1420,7 @@ describe('PropertyPanel — 塗り・枠線 cluster', () => {
       <PropertyPanel
         controller={controller}
         path={PATH}
-        capabilities={['style.backgroundColor', 'style.border']}
+        capabilities={['table.style', 'style.backgroundColor', 'style.border']}
       />,
     );
     openTab('Style');
@@ -1462,7 +1462,7 @@ describe('PropertyPanel — 塗り・枠線 cluster', () => {
       <PropertyPanel
         controller={controller}
         path={PATH}
-        capabilities={['style.backgroundColor', 'style.border']}
+        capabilities={['style.shapes.unified', 'style.backgroundColor', 'style.border']}
       />,
     );
     openTab('Style');
@@ -1484,27 +1484,11 @@ describe('PropertyPanel — 塗り・枠線 cluster', () => {
     });
     draw(<PropertyPanel controller={controller} path={PATH} capabilities={['table.style']} />);
     openTab('Style');
-    fireEvent.click(screen.getByRole('button', { name: 'Remove the fill' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Background' }));
     expect(controller.apply).toHaveBeenCalledWith({
       op: 'removeKey',
       path: PATH,
       keys: ['style', 'backgroundColor'],
-    });
-  });
-
-  it('edits a table’s ineffective fill at the table’s own style', () => {
-    const controller = makeController({
-      [PATH]: { type: 'table', columns: [], style: { backgroundColor: '#00ff00' } },
-    });
-    draw(<PropertyPanel controller={controller} path={PATH} />);
-    openTab('Style');
-    fireEvent.click(screen.getByRole('button', { name: 'Background' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: swatchLabel('#b91c1c') }));
-    expect(controller.apply).toHaveBeenCalledWith({
-      op: 'setScalar',
-      path: PATH,
-      keys: ['style', 'backgroundColor'],
-      value: '#b91c1c',
     });
   });
 

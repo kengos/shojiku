@@ -735,7 +735,6 @@ export const fil: LanguageCatalog = {
     'panel.field.visuallyHidden': 'Itago ang header row',
     'panel.tableStyle.fillIgnored':
       'Hindi iginuguhit ang fill na ito sa talahanayan. Gamitin ang estilo ng talahanayan sa ibaba para kulayan ang mga hanay.',
-    'panel.tableStyle.fillClear': 'Alisin ang fill',
     'panel.tableStyle.headerHiddenIgnored':
       'Nakatago sa pahina ang hilera ng pamagat, kaya wala sa mga setting sa ibaba ang iginuguhit. Nananatili ang mga ito at babalik kapag inalis mo ang tsek.',
     'panel.tableStyle.preset.plain': 'Payak',
@@ -970,8 +969,6 @@ export const fil: LanguageCatalog = {
       'Nalalapat ang mga setting na ito sa teksto ng bawat cell, maliban kung may sariling setting ang column o row.',
     'panel.itemSection.typesetting.markVertical':
       'Hindi iginuguhit ang bilog sa paligid ng tekstong ito habang patayo ito.',
-    'panel.itemSection.typesetting.invalidOwn':
-      'Invalid na value (piliin ang “{notSet}” para alisin)',
     'panel.field.writingMode': 'Direksyon ng pagsulat',
     'panel.field.textOrientation': 'Oryentasyon ng mga character',
     'panel.field.textCombineUpright': 'Pahalang sa loob ng patayo',

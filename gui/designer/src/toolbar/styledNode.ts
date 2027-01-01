@@ -7,7 +7,7 @@
 
 import type { FieldSpec } from '@shojiku/designer-core';
 import { display } from '../panel/itemView';
-import { combineToken } from '../panel/typesettingModel';
+import { combineToken } from '../panel/textCombine';
 import { record } from '../wire/record';
 
 /** The `style` and the `styleNames` of a place, as they are written. */

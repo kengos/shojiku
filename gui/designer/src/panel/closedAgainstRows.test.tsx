@@ -41,7 +41,7 @@ import {
   closedRows,
   closedStyle,
 } from './tableClosedSections';
-import { minHeightRow, TABLE_KEY_ROWS } from './tableKeyRows';
+import { minHeightRow, TABLE_KEY_ROWS, tableFillRow } from './tableKeyRows';
 
 afterEach(restoreCatalog);
 
@@ -275,16 +275,33 @@ const readOf =
   (path) =>
     path === ITEM ? node : undefined;
 
+const TABLE_STYLE: StyleSurface = { kind: 'itemStyle', type: 'table' };
+/** The keys an engine needs to take a style on an item at all. */
+const PLACES = ['table.style', 'style.shapes.unified'];
 const EVERY = Array.from(
-  new Set(surfaceFields({ kind: 'style' }, new Set()).flatMap(({ needs }) => needs)),
+  new Set([
+    ...PLACES,
+    ...[{ kind: 'style' } as const, TABLE_STYLE].flatMap((surface) =>
+      surfaceFields(surface, new Set()).flatMap(({ needs }) => needs),
+    ),
+  ]),
 );
 /** The engines a value of `field` is tried on, by the keys each has. */
 const ENGINES: Readonly<Record<string, (field: CatalogField) => readonly string[] | undefined>> = {
   'every key': () => undefined,
   'no key': () => [],
-  'the border alone': () => ['style.border'],
+  'the border alone': () => [...PLACES, 'style.border'],
   'every key but the one': ({ needs }) => EVERY.filter((key) => !needs.includes(key)),
 };
+
+/** What the rows of the style of an item are made from. */
+const styled = (type: string, style: object, capabilities?: readonly string[]) => ({
+  controller: { read: readOf({ type, style }) } as EditorController,
+  path: ITEM,
+  view: { type },
+  capabilities,
+  fontFamilies: [],
+});
 
 describe('a section of the decoration tab', () => {
   const surface = (type: string): StyleSurface =>
@@ -292,13 +309,7 @@ describe('a section of the decoration tab', () => {
   const ofItem = (type: string): StyleSurface =>
     type === 'line' ? surface(type) : { kind: 'itemStyle', type };
   const tab = (type: string, style: object, capabilities?: readonly string[]) =>
-    styleTab(i18n, {
-      controller: { read: readOf({ type, style }) } as EditorController,
-      path: ITEM,
-      view: { type },
-      capabilities,
-      fontFamilies: [],
-    });
+    styleTab(i18n, styled(type, style, capabilities));
   const wordsOf = (type: string) =>
     type === 'line'
       ? LINE_WORDS
@@ -306,9 +317,14 @@ describe('a section of the decoration tab', () => {
         ? MARK_WORDS
         : STYLE_WORDS;
 
-  const TYPES = WIRE_ITEM_TYPES.filter(
-    (type) => type !== 'table' && surfaceKeys(ofItem(type)).length > 0,
-  );
+  const TYPES = WIRE_ITEM_TYPES.filter((type) => surfaceKeys(ofItem(type)).length > 0);
+
+  /** What the picture of a table's border always says, before the words of the rows. */
+  const GRID = '罫線 0.5pt（標準）';
+  const ofRows = (type: string, summary: string) => {
+    const [first, ...others] = summary.split('・');
+    return type === 'table' && first === GRID && others.length > 0 ? others.join('・') : summary;
+  };
 
   type Keys = ReturnType<typeof keysOf>;
   /** Every value of `keys` on an item of `type`, on one engine: what is said of one that
@@ -320,7 +336,8 @@ describe('a section of the decoration tab', () => {
       const capabilities = ENGINES[engine](field);
       for (const value of [...valuesFor(field), ...choices]) {
         const { rows, sections } = tab(type, { [field.key]: value }, capabilities);
-        for (const { fields, summary } of sections) {
+        for (const { fields, ...section } of sections) {
+          const summary = ofRows(type, section.summary);
           const mine = fields.filter(({ key }) => key === field.key);
           // Not asked of `setRows`: the summary is made from what that answers.
           if (mine.length === 0) {
@@ -374,7 +391,7 @@ describe('a section of the decoration tab', () => {
 
   it.each(TYPES)('of a %s with nothing set says so', (type) => {
     const said = tab(type, {}).sections.map(({ summary }) => summary);
-    expect(new Set(said)).toEqual(new Set([UNSET]));
+    expect(new Set(said)).toEqual(new Set(type === 'table' ? [UNSET, GRID] : [UNSET]));
   });
 
   it('says a key the engine has added since', () => {
@@ -434,6 +451,9 @@ describe('a section of a table', () => {
     const has = capabilities === undefined || !(key in needs) || capabilities.includes(needs[key]);
     return has && where !== 'block';
   };
+  const fillRow = (style: object, capabilities?: readonly string[]) =>
+    tableFillRow(i18n.t, styled('table', style, capabilities));
+  const closedLook = (table: ClosedTable) => closedStyle(table, fillRow({}, table.capabilities));
   type Section = readonly [
     where: string,
     keys: readonly string[],
@@ -446,9 +466,14 @@ describe('a section of a table', () => {
     ['pages', PAGES, (it) => closedPages(it, 'flow'), TABLE_KEY_ROWS.pages(ITEM, 'flow')],
     ['block', PAGES, (it) => closedPages(it, 'bounded'), TABLE_KEY_ROWS.pages(ITEM, 'bounded')],
     ['empty', ['emptyBehavior', 'mergeEmptyCells'], closedEmpty, TABLE_KEY_ROWS.empty(ITEM)],
-    ['style', ['visuallyHidden'], closedStyle, TABLE_KEY_ROWS.style(ITEM)],
+    ['style', ['visuallyHidden'], closedLook, TABLE_KEY_ROWS.style(ITEM)],
   ];
-  const TABLE_ENGINES = [undefined, [], ['table.keepTogether'], ['table.mergeEmptyCells']];
+  const TABLE_ENGINES = [
+    undefined,
+    ['table.style'],
+    ['table.style', 'table.keepTogether'],
+    ['table.style', 'table.mergeEmptyCells'],
+  ];
 
   it.each(SECTIONS)('(%s) says each value as its row does', (where, keys, closed, choice) => {
     const wrong: unknown[] = [];
@@ -487,6 +512,22 @@ describe('a section of a table', () => {
       }
     }
     expect(wrong).toEqual([]);
+  });
+
+  it.each([
+    [undefined, '標準・'],
+    [['table.style'], '標準・'],
+    [[], ''],
+  ])('says each fill as its row does on an engine with %j', (capabilities, beside) => {
+    const table = { i18n, path: ITEM, capabilities };
+    for (const value of [...VALUES, ...KIND_VALUES.color]) {
+      const style = { backgroundColor: value };
+      const list = fillRow(style, capabilities);
+      const row = drawnRow(list);
+      const said = expected(row, list.fields[0], value, {});
+      const read = readOf({ type: 'table', style });
+      expect(closedStyle({ ...table, read }, list)).toBe(row.unshown ?? `${beside}${said}`);
+    }
   });
 
   const HEIGHTS = [...VALUES, ...MEASURES];

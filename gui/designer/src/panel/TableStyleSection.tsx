@@ -1,6 +1,6 @@
 // The table's band styling: the 「表のスタイル」 section's body (a live
 // miniature, Excel's preset gallery, the zebra switch with its stripe colour,
-// the hide-header switch) and the ineffective-fill banner beside it. The header
+// the hide-header switch). The header
 // and body bands' own formatting is `TableBandBody`, over the same
 // `TableStyleContext` defined here. Ordered
 // the way the engine layers the bands (grid → header → body base → zebra → the
@@ -17,7 +17,6 @@
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { cascadeFor } from '../toolbar/cascade';
-import { BTN_SM } from '../ui/chrome';
 import { bandFill, bandInk } from './bandInk';
 import { SwatchRow } from './ruleInputs';
 import { SectionKeyRows } from './SectionKeyRows';
@@ -25,7 +24,7 @@ import { styleTarget } from './schema/styleTarget';
 import { TableMiniature, TableStyleGallery } from './TableStyleGallery';
 import { TABLE_KEY_ROWS } from './tableKeyRows';
 import { gridWidthOf, readTableStyle } from './tableStyleModel';
-import { bandStyleOp, clearIneffectiveFillOp, zebraToggleOp } from './tableStyleOps';
+import { bandStyleOp, zebraToggleOp } from './tableStyleOps';
 import { matchPreset, presetOps } from './tableStylePresets';
 
 /** Everything the section needs, and nothing about where it is hosted. */
@@ -41,30 +40,6 @@ export interface TableStyleContext {
   readonly floor?: Readonly<Record<string, unknown>>;
   /** The host's font families, the band family fields' suggestions. */
   readonly fontFamilies: readonly string[];
-}
-
-/** The banner for a `style.backgroundColor` the engine does not paint on a
- * table, with its one-click clear. Its own export because it must render
- * whether or not the engine declares `table.style` — it is the explanation of
- * the swatch the section keeps in both arms. Renders nothing without a fill. */
-export function IneffectiveFillBanner({ context }: { readonly context: TableStyleContext }) {
-  const { t } = useI18n();
-  const { path, controller } = context;
-  if (readTableStyle(controller.read(path)).ineffectiveFill === '') {
-    return null;
-  }
-  return (
-    <div className="mb-2 rounded-sj bg-warn-bg px-2 py-1.5 text-sm text-warn-text">
-      <p className="m-0">{t('panel.tableStyle.fillIgnored')}</p>
-      <button
-        type="button"
-        className={`${BTN_SM} mt-1.5`}
-        onClick={() => controller.apply(clearIneffectiveFillOp(path))}
-      >
-        {t('panel.tableStyle.fillClear')}
-      </button>
-    </div>
-  );
 }
 
 /** The 「Table style」 section's body. The caller gates it on `table.style`. */

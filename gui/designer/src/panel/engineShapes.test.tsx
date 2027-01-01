@@ -25,7 +25,6 @@ import { fillOrderOp, gridCountOp, readRepeatGrid } from './repeatGrid';
 import { closedPages, closedRows } from './tableClosedSections';
 import { readTableSettings } from './tableSettingsModel';
 import { rowModeOps } from './tableSettingsOps';
-import { letterSpacingOp } from './textLookOps';
 
 /** What an engine release changes, by catalog place (`RowSpec.minHeight`); both
  * empty = the catalog as it is. */
@@ -177,13 +176,6 @@ describe('a field left empty, at another engine value', () => {
     );
     expect(screen.getAllByRole('menuitem')[0].textContent).toContain('7pt');
   });
-
-  it('states a table’s letter spacing and steps from it', () => {
-    release.style = { letterSpacing: 7 };
-    expect(field(TABLE, 'Style', 'Letter spacing').placeholder).toBe('7');
-    up('Letter spacing');
-    expect(text()).toContain('letterSpacing: 7.5');
-  });
 });
 
 describe('a table, at other engine values', () => {
@@ -316,14 +308,6 @@ describe('a number past the engine’s range, at another range', () => {
     release.bounds = { 'Style.borderWidth': { minimum: 0, maximum: 50 } };
     expect(rulingWidthOp(P, '51')).toBeNull();
     expect(rulingWidthOp(P, '50')).toEqual(set(50, 'style', 'borderWidth'));
-  });
-
-  it('refuses a letter spacing outside either end', () => {
-    release.bounds = { 'Style.letterSpacing': { minimum: -5, maximum: 20 } };
-    expect(letterSpacingOp(P, '', '20')).toEqual(set(20, 'style', 'letterSpacing'));
-    expect(letterSpacingOp(P, '', '21')).toBeNull();
-    expect(letterSpacingOp(P, '', '-5')).toEqual(set(-5, 'style', 'letterSpacing'));
-    expect(letterSpacingOp(P, '', '-6')).toBeNull();
   });
 
   it('leaves a number alone where the engine states no largest one', () => {

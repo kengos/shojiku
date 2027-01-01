@@ -85,14 +85,26 @@ export const STYLE_SECTIONS: readonly StyleKeySection[] = [
   OPACITY,
 ];
 
+/** The titles of the sections that go by another one on an item type, by section.
+ * Manuscript paper has a ruling in place of a border, which another tab edits. A
+ * table has more than one place for its text, and draws no fill of its own. */
+const TITLES: ReadonlyMap<string, Partial<Record<StyleSectionId, string>>> = new Map([
+  ['char_grid', { fill: 'panel.itemSection.fill.fillOnly' }],
+  [
+    'table',
+    { text: 'panel.tableSection.text.title', fill: 'panel.tableSection.border.title' } as const,
+  ],
+]);
+
 /** The sections of `surface`. The style of a line is a shape of its own: all its
- * keys but the opacity are of its stroke, in the catalog's order. Manuscript paper
- * has a ruling in place of a border, which another tab edits. */
+ * keys but the opacity are of its stroke, in the catalog's order. */
 export function sectionsFor(surface: StyleSurface): readonly StyleSectionSpec[] {
-  if (surface.kind === 'itemStyle' && surface.type === 'char_grid') {
-    return STYLE_SECTIONS.map((section) =>
-      section.id === 'fill' ? { ...section, titleKey: 'panel.itemSection.fill.fillOnly' } : section,
-    );
+  const titles = surface.kind === 'itemStyle' ? TITLES.get(surface.type) : undefined;
+  if (titles !== undefined) {
+    return STYLE_SECTIONS.map((section) => {
+      const titleKey = titles[section.id];
+      return titleKey === undefined ? section : { ...section, titleKey };
+    });
   }
   if (surface.kind !== 'lineStyle') {
     return STYLE_SECTIONS;

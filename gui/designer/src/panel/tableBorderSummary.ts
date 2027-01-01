@@ -1,6 +1,6 @@
-// The one-line summary the table's Border section shows while closed, over the read
-// model the section renders from (`readBorder`) and the raw width. The section is made
-// by hand and has no rows, so it says nothing of what has no field in it.
+// What the picture of a table's border says while its section is closed, over the read
+// model the picture draws from (`readBorder`) and the raw width. The keys it edits have
+// no row, so it says nothing of what it has no field for.
 //
 // A colour is a document string, interpolated verbatim.
 
@@ -8,12 +8,11 @@ import { enumValues, type ReadFn } from '@shojiku/designer-core';
 import { namedValue, ownValue, styledNode } from '../toolbar/styledNode';
 import { readRecord, record } from '../wire/record';
 import { allEqual } from './borderSides';
-import { type BorderView, borderEditorKeys } from './borderTypes';
+import type { BorderView } from './borderTypes';
 import { engineDefault } from './engineDefaults';
-import { hasCapability } from './itemPanelProps';
-import { labelled } from './schema/keyWords';
 import { styleOptionLabel } from './styleLabels';
-import { joinParts, lengthText, type SummaryI18n } from './tableContentSummaries';
+import type { SummaryPart } from './summaryPart';
+import type { SummaryI18n } from './tableContentSummaries';
 
 /** A line style worth naming: not the one an unset key draws. */
 function namedLineStyle(style: string): boolean {
@@ -66,22 +65,17 @@ function drawnBorder(
 }
 
 /** Grid (one width; the engine default 0.5pt while unset, `0` removes it) or
- * outer frame (a per-side map), and the corner radius (`''` = none), which the
- * section has a field for though a table draws none. Line style and colour ride
- * along only when every side agrees. A hostile shape says nothing of the lines.
- * The style and the radius are left out on an engine without them, where
- * `BorderEditor` has no field for them. */
-export function borderSummary(
-  i18n: SummaryI18n,
+ * outer frame (a per-side map). Line style and colour ride along only when every
+ * side agrees. A hostile shape says nothing of the lines. `picture` are the keys the
+ * picture edits: the style is left out where it is none of them, and all of it where
+ * there is no picture. The parts name no key, since no row has these. */
+export function borderParts(
+  { t }: SummaryI18n,
   view: BorderView,
   widthRaw: unknown,
-  radius: string,
-  capabilities: readonly string[] | undefined,
-): string {
-  const lineTypes = borderEditorKeys(capabilities).includes('borderStyle');
-  const corners =
-    radius === '' || !hasCapability(capabilities, 'style.borderRadius')
-      ? ''
-      : labelled(i18n.t('panel.field.borderRadius'), lengthText(radius));
-  return joinParts(i18n, [...drawnBorder(i18n.t, view, widthRaw, lineTypes), corners]);
+  picture: readonly string[],
+): readonly SummaryPart[] {
+  return picture.length === 0
+    ? []
+    : drawnBorder(t, view, widthRaw, picture.includes('borderStyle')).map((words) => ({ words }));
 }

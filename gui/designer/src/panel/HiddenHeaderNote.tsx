@@ -15,8 +15,7 @@ export function HiddenHeaderNote({ hidden }: { readonly hidden: boolean }) {
   const { t } = useI18n();
   // While the row is hidden the engine paints NONE of the header band's
   // fields (the cells resolve to alpha 0 and the band decoration is skipped),
-  // so they are offered but ineffective — the same situation the
-  // `ineffectiveFill` banner already names, and the same treatment. They stay
+  // so they are offered but ineffective, and the note says so. They stay
   // EDITABLE: unticking restores every one of them, and disabling would hide
   // values the document really carries.
   if (!hidden) {

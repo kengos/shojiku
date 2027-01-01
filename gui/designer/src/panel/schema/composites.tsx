@@ -15,8 +15,8 @@ import { DecorationBoxes } from '../DecorationBoxes';
 import { FitSelect } from '../FitField';
 import { styleOptionLabel, type Translate } from '../styleLabels';
 import { joinParts } from '../tableContentSummaries';
+import { combineOptions, combineToken, combineWire } from '../textCombine';
 import { toggledDecoration } from '../textLookOps';
-import { combineToken, combineWire, typesettingOptions } from '../typesettingModel';
 import { combinedDecorationOffered } from '../valueChoices';
 import { choiceWordAt } from './keyWords';
 import { noneLabelOf } from './noneLabel';
@@ -57,13 +57,13 @@ function decorationWords(t: Translate, decoration: Decoration): string {
   return lines || t('panel.tableSection.none');
 }
 
-/** `TextCombineUpright`: the tate-chu-yoko select over the token codec the
- * typesetting section uses (`{ digits: N }` is the `digitsN` option). */
+/** `TextCombineUpright`: the tate-chu-yoko select over its tokens (`{ digits: N }` is
+ * the `digitsN` option). */
 function TextCombineUprightControl(props: WidgetProps) {
   const { field, controlId, describedBy, shown = '', context, onShown } = props;
   const { t } = useI18n();
   const token = shown as string;
-  const offered = typesettingOptions('textCombineUpright', context.capabilities);
+  const offered = combineOptions(context.capabilities);
   return (
     <SelectInput
       id={controlId}

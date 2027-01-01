@@ -49,7 +49,7 @@ function band(
         ctx={ctx}
         path={path}
         keys={keys}
-        host={{ fontFamilies: [], verticalAlign: false, fill: true, ...options.host }}
+        host={{ fontFamilies: [], verticalAlign: false, ...options.host }}
         onOp={onOp}
       />
     </I18nProvider>,
@@ -579,12 +579,6 @@ describe('TableBandFields — type face, italic and vertical alignment', () => {
     });
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Bottom' }).checked).toBe(true);
     expect(screen.getByText(/From the table's settings/)).toBeTruthy();
-  });
-
-  it('withholds the background where the host says a fill paints nothing', () => {
-    band(docWith({ type: 'table' }), 'column', { host: { fill: false } });
-    expect(screen.queryByText('Background')).toBeNull();
-    expect(screen.getByText('Color')).toBeTruthy();
   });
 });
 

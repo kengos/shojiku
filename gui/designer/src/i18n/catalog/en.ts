@@ -948,7 +948,6 @@ export const en: LanguageCatalog = {
     'panel.field.visuallyHidden': 'Hide header row',
     'panel.tableStyle.fillIgnored':
       'This fill is not drawn on a table. Use the table style below to shade rows.',
-    'panel.tableStyle.fillClear': 'Remove the fill',
     'panel.tableStyle.headerHiddenIgnored':
       'The header row is hidden on the page, so none of the settings below are drawn. They are kept, and come back when you untick it.',
     'panel.tableStyle.preset.plain': 'Plain',
@@ -1179,7 +1178,6 @@ export const en: LanguageCatalog = {
       'These settings apply to the text in every cell, unless a column or row sets its own.',
     'panel.itemSection.typesetting.markVertical':
       'The circle around this text is not drawn while the text is vertical.',
-    'panel.itemSection.typesetting.invalidOwn': 'Invalid value (choose “{notSet}” to remove)',
     'panel.field.writingMode': 'Writing direction',
     'panel.field.textOrientation': 'Character orientation',
     'panel.field.textCombineUpright': 'Horizontal in vertical',

@@ -6,7 +6,7 @@
 import type { ReadFn } from '@shojiku/designer-core';
 import type { EffectiveValue } from '../toolbar/effective';
 import { hasAnyBorder, readBorder } from './borderModel';
-import { borderEditorKeys, hasBorderBox } from './borderTypes';
+import { hasBorderBox } from './borderTypes';
 import { closedSummary } from './closedSummary';
 import { fillWords, textParts } from './itemSectionSummaries';
 import type { KeyRowList } from './schema/keyRowList';
@@ -16,6 +16,7 @@ import type { StyleSectionId } from './schema/styleSections';
 import { valueWords } from './schema/valueWords';
 import { sourceText } from './sourceName';
 import { ownPart, type SummaryPart } from './summaryPart';
+import { borderParts, borderWidthRaw } from './tableBorderSummary';
 import { lengthText, type SummaryI18n } from './tableContentSummaries';
 import { readBand } from './tableStyleModel';
 import { sourceFrom } from './valueInEffect';
@@ -26,6 +27,8 @@ export interface SummarisedItem {
   readonly type: string;
   /** The rows of the section. */
   readonly rows: KeyRowList;
+  /** The keys the picture of the border edits, none where there is no picture. */
+  readonly picture: readonly string[];
   /** What a style key is in effect with. */
   readonly value: (key: string) => EffectiveValue;
 }
@@ -92,13 +95,29 @@ function outlineParts(i18n: SummaryI18n, item: OwnValues): readonly SummaryPart[
 
 /** The fill, and what the picture of a border says: no row says that. */
 function boxParts(i18n: SummaryI18n, item: OwnValues): readonly SummaryPart[] {
-  const { read, path, type, rows, own } = item;
-  const pictured = hasBorderBox(type) && borderEditorKeys(rows.context.capabilities).length > 0;
-  const bordered = pictured && hasAnyBorder(readBorder(read, path));
+  const { read, path, picture, own } = item;
+  const bordered = picture.length > 0 && hasAnyBorder(readBorder(read, path));
   return [
     ownPart('backgroundColor', own('backgroundColor'), fillWords(i18n)),
     { words: bordered ? i18n.t('panel.itemSection.fill.border') : '' },
   ];
+}
+
+/** What the picture of a table's border says, which no row does. */
+function tableBorderParts(
+  i18n: SummaryI18n,
+  { read, path, picture }: OwnValues,
+): readonly SummaryPart[] {
+  return borderParts(i18n, readBorder(read, path), borderWidthRaw(read, path), picture);
+}
+
+/** Whether the picture of the border shows a value, the item's own or a named style's:
+ * the section then does not say that nothing is set, also where the picture has no
+ * words for the value (`borderWidth: abc`, a color without a width). */
+function borderIsSet({ read, path, picture }: SummarisedItem): boolean {
+  const { width, color, style } = readBorder(read, path);
+  const shown = picture.includes('borderStyle') ? [width, color, style] : [width, color];
+  return picture.length > 0 && shown.some(({ origin }) => origin !== 'unset');
 }
 
 /** The lines of the text, whose words say what they are but for "None". */
@@ -116,18 +135,15 @@ function partsOf(i18n: SummaryI18n, item: OwnValues, id: StyleSectionId): readon
   switch (id) {
     case 'text':
       return [
-        ...textParts(
-          i18n,
-          readBand({ style: shown }),
-          own('letterSpacing'),
-          true,
-          rows.context.wording,
-        ),
+        ...textParts(i18n, readBand({ style: shown }), own('letterSpacing'), rows.context.wording),
         decorationPart(i18n, item),
       ];
     case 'fill':
       if (type === 'line') {
         return lineParts(item);
+      }
+      if (type === 'table') {
+        return tableBorderParts(i18n, item);
       }
       return hasBorderBox(type) || type === 'char_grid'
         ? boxParts(i18n, item)
@@ -145,5 +161,6 @@ export function styleSectionSummary(
   item: SummarisedItem,
   id: StyleSectionId,
 ): string {
-  return closedSummary(i18n, [item.rows], partsOf(i18n, ownValues(i18n, item), id));
+  const empty = id === 'fill' && borderIsSet(item) ? '' : undefined;
+  return closedSummary(i18n, [item.rows], partsOf(i18n, ownValues(i18n, item), id), empty);
 }

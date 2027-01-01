@@ -46,7 +46,6 @@ export function TableBandBody({
           host={{
             fontFamilies,
             verticalAlign: bodyValignOffered(capabilities),
-            fill: true,
           }}
           onOp={onOp}
         />
@@ -75,7 +74,6 @@ export function TableBandBody({
         host={{
           fontFamilies,
           verticalAlign: headerValignOffered(capabilities),
-          fill: true,
         }}
         onOp={onOp}
       />

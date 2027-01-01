@@ -151,7 +151,6 @@ export function ColumnForm({
             host={{
               fontFamilies,
               verticalAlign: valign,
-              fill: true,
               // A QR code or an image is drawn centred and carries no text, so
               // the type controls would change nothing on its cells.
               typography: !drawn,

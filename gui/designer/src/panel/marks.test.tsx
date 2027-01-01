@@ -16,7 +16,14 @@ import { applicableTabs } from './panelTabs';
 
 const PATH = 'sections.body.items[0]';
 
-const CAPS = ['ellipse', 'checkbox', 'ellipse.anchor', 'style.backgroundColor', 'style.border'];
+const CAPS = [
+  'ellipse',
+  'checkbox',
+  'ellipse.anchor',
+  'style.shapes.unified',
+  'style.backgroundColor',
+  'style.border',
+];
 
 function makeController(reads: Record<string, unknown>, overrides: Partial<EditorController> = {}) {
   return {

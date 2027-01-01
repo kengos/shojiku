@@ -753,7 +753,8 @@ services/props; nothing in the component reads the singleton.
   `ids/idWire.test.ts` asserts it equals the `Item` enum. `styleKeyNames.ts` is
   the 24 style keys known so far as a literal, and `known(keys)` drops the others,
   so a test over a catalog list fails for a key that is gone and not for a new
-  one. `entryTable/` is the entry table: what each
+  one. `typesetting.ts` has the six typesetting keys, which of them get a row on an item and the
+  values such a row lists. `entryTable/` is the entry table: what each
   typed entry and each ▲▼ click leaves in the document, for every number and
   length key with a field. `expected/<area>.txt` is the result, one line a
   field, compared by `src/entryTable/<area>.test.ts` and written again by

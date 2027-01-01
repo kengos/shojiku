@@ -1,153 +1,115 @@
 // A table's decoration tab, as collapsible sections in the order the engine
-// layers a table's look: the table style (open at first), the text every cell
-// inherits (`TableTextSection`) and its vertical writing and line breaking
-// (`TypesettingSection`), the grid/frame border, the header row, the body rows, the conditional rules, and the named
-// styles. `StyleSection` routes a table here; every other type keeps its flat
-// decoration tab.
+// layers a table's look: its look as a whole (open at first), the keys of its own
+// style from the key catalog (`styleTab`: the text every cell inherits, its vertical
+// writing and line breaking, the grid or frame border as a picture), the header row,
+// the body rows, the conditional rules, the named styles, and 「その他の設定」 for a
+// style key in no section. `StyleSection` routes a table here; every other type has
+// `StyleSections`.
 //
-// A section whose every control is capability-gated off is not rendered at
-// all — an empty section would be a heading that opens onto nothing.
+// A section with nothing to show on this engine is not rendered at all — an empty
+// section would be a heading that opens onto nothing.
 
+import { useRef } from 'react';
 import { useI18n } from '../i18n/context';
 import { BorderEditor } from './BorderEditor';
 import { readBorder } from './borderModel';
-import { readRadius } from './borderRadius';
+import type { ItemSection } from './ItemSectionList';
 import { hasCapability, type ItemPanelProps } from './itemPanelProps';
-import { plainTextOp } from './model';
-import { PanelColorRow } from './PanelColorRow';
-import { PanelSection } from './PanelSection';
+import { applyPanelOp } from './model';
+import { headingAt, PanelSection } from './PanelSection';
 import { TableConditionsSection } from './RowConditions';
 import { StyleNamesPicker } from './StyleNamesPicker';
-import { TableBandBody } from './TableBandBody';
-import { bodyValignOffered } from './TableBandFields';
-import { IneffectiveFillBanner, TableStyleBody } from './TableStyleSection';
-import { TableTextSection } from './TableTextSection';
-import { typesettingParts } from './TypesettingSection';
-import { borderSummary, borderWidthRaw } from './tableBorderSummary';
+import { StyleSectionBody } from './StyleSectionBody';
+import { type FieldEdit, fieldEditOp } from './schema/fieldEdit';
+import { SchemaDisclosure } from './schema/SchemaDisclosure';
+import { sectionHelp } from './styleSurfaces';
+import { styleTab } from './styleTab';
+import { TableBandSections } from './TableBandSections';
+import { TableStyleBody } from './TableStyleSection';
 import { closedStyle } from './tableClosedSections';
 import { controlHelp, helpText } from './tableContentSummaries';
-import { bandSummary, styleNamesSummary } from './tableDecorationSummaries';
-import { bandStyleNames, readTableStyle } from './tableStyleModel';
+import { styleNamesSummary } from './tableDecorationSummaries';
+import { tableFillRow } from './tableKeyRows';
 
 export function TableDecorationSections(props: ItemPanelProps) {
   const i18n = useI18n();
   const { t } = i18n;
-  const { controller, path, view, capabilities, floor } = props;
-  const raw = controller.read(path);
-  const style = readTableStyle(raw);
-  const context = { path, controller, capabilities, floor, fontFamilies: props.fontFamilies };
+  const { controller, path, view, capabilities, floor, fontFamilies } = props;
+  const root = useRef<HTMLDivElement>(null);
   const styled = hasCapability(capabilities, 'table.style');
-  // The engine paints no `style.backgroundColor` on a table, so the swatch is
-  // withheld unless the document already carries one — then it stays, under the
-  // banner saying it is ineffective (which renders in BOTH arms, with or
-  // without `table.style`), so the key is never invisible and unremovable.
-  const fill = style.ineffectiveFill !== '';
-  const showFill = fill && hasCapability(capabilities, 'style.backgroundColor');
-  const typesetting = typesettingParts(props, i18n);
-  return (
-    <>
-      {styled || fill ? (
-        <PanelSection
-          id="table.style"
-          title={t('panel.tableSection.style.title')}
-          summary={styled ? closedStyle({ i18n, read: controller.read, path, capabilities }) : ''}
-          help={
-            // Without `table.style` the section holds only the fill banner (and
-            // its swatch), which explain themselves; the presets and switches
-            // this text is about are not there.
-            styled
-              ? helpText(
-                  t('panel.tableSection.style.help'),
-                  hasCapability(capabilities, 'table.header.visuallyHidden')
-                    ? controlHelp(
-                        i18n,
-                        'panel.field.visuallyHidden',
-                        'panel.tableSection.style.helpHidden',
-                      )
-                    : '',
-                )
-              : undefined
+  const fill = tableFillRow(t, props);
+  const {
+    rows: { values, context },
+    sections,
+    rest,
+  } = styleTab(i18n, props);
+  const onEdit = (edit: FieldEdit) => applyPanelOp(controller, fieldEditOp(path, ['style'], edit));
+  // Asked after a click on a row, so the tab is mounted.
+  const heading = (index: number) => () => headingAt(root.current as HTMLDivElement, index);
+
+  const look: ItemSection = {
+    id: 'table.style',
+    title: t('panel.tableSection.style.title'),
+    summary: closedStyle({ i18n, read: controller.read, path, capabilities }, fill),
+    // Without `table.style` the section holds only the row of the fill, which explains
+    // itself; the presets and switches this text is about are not there.
+    help: styled
+      ? helpText(
+          t('panel.tableSection.style.help'),
+          hasCapability(capabilities, 'table.header.visuallyHidden')
+            ? controlHelp(i18n, 'panel.field.visuallyHidden', 'panel.tableSection.style.helpHidden')
+            : '',
+        )
+      : undefined,
+    body: (
+      <>
+        <StyleSectionBody rows={fill} onEdit={onEdit} fallbackFocus={heading(0)} />
+        {styled ? (
+          <TableStyleBody context={{ path, controller, capabilities, floor, fontFamilies }} />
+        ) : null}
+      </>
+    ),
+  };
+  const looks = styled || fill.fields.length > 0 ? [look] : [];
+  const styles = sections.map(
+    ({ id, titleKey, fields, pictured, summary }, index): ItemSection => ({
+      id: id === 'fill' ? 'table.border' : `table.${id}`,
+      title: t(titleKey),
+      summary,
+      // None where no key has an effect, and none on the border: its picture has a `?`
+      // of its own (how the pen and the edges work) and the note on what a table does
+      // with one width versus per-side widths, in all three places it is in.
+      help: fields.some(({ editable }) => editable) ? sectionHelp(t, id, view.type) : undefined,
+      body: (
+        <StyleSectionBody
+          rows={{ fields, values, context }}
+          picture={
+            pictured ? (
+              <BorderEditor
+                key={path}
+                view={readBorder(controller.read, path)}
+                path={path}
+                controller={controller}
+                capabilities={capabilities}
+                isTable
+              />
+            ) : undefined
           }
-          defaultOpen
-        >
-          <IneffectiveFillBanner context={context} />
-          {showFill ? (
-            <PanelColorRow
-              label={t('panel.field.backgroundColor')}
-              value={style.ineffectiveFill}
-              onCommit={(value) =>
-                controller.apply(plainTextOp(path, ['style', 'backgroundColor'], value))
-              }
-            />
-          ) : null}
-          {styled ? <TableStyleBody context={context} /> : null}
+          onEdit={onEdit}
+          fallbackFocus={heading(looks.length + index)}
+        />
+      ),
+    }),
+  );
+  return (
+    <div ref={root}>
+      {[...looks, ...styles].map(({ body, ...section }) => (
+        <PanelSection key={section.id} {...section} defaultOpen={section.id === 'table.style'}>
+          {body}
         </PanelSection>
-      ) : null}
-      <TableTextSection {...props} />
-      {typesetting === null ? null : (
-        <PanelSection
-          id="table.typesetting"
-          title={t('panel.itemSection.typesetting.title')}
-          summary={typesetting.summary}
-          help={typesetting.help}
-        >
-          {typesetting.body}
-        </PanelSection>
-      )}
-      {hasCapability(capabilities, 'style.border') ? (
-        <PanelSection
-          id="table.border"
-          title={t('panel.tableSection.border.title')}
-          summary={borderSummary(
-            i18n,
-            readBorder(controller.read, path),
-            borderWidthRaw(controller.read, path),
-            readRadius(controller.read, path).effective,
-            capabilities,
-          )}
-        >
-          {/* No `?` on this heading: the border editor carries its own (how the
-              pen and the edges work) and the note on what a table does with
-              one width versus per-side widths, in all three of its hosts. */}
-          <BorderEditor
-            key={path}
-            view={readBorder(controller.read, path)}
-            radius={readRadius(controller.read, path)}
-            path={path}
-            controller={controller}
-            capabilities={capabilities}
-            isTable
-          />
-        </PanelSection>
-      ) : null}
+      ))}
       {styled ? (
-        <>
-          <PanelSection
-            id="table.headerBand"
-            title={t('panel.tableSection.headerBand.title')}
-            summary={bandSummary(i18n, style.header, bandStyleNames(raw, 'header'), true)}
-            help={t('panel.tableSection.headerBand.help')}
-          >
-            <TableBandBody context={context} band="header" />
-          </PanelSection>
-          <PanelSection
-            id="table.bodyBand"
-            title={t('panel.tableSection.bodyBand.title')}
-            summary={bandSummary(
-              i18n,
-              style.row,
-              bandStyleNames(raw, 'row'),
-              bodyValignOffered(capabilities),
-            )}
-            // The section it points at is named by ITS title key, so the two
-            // cannot drift apart.
-            help={t('panel.tableSection.bodyBand.help', {
-              section: t('panel.tableSection.style.title'),
-            })}
-          >
-            <TableBandBody context={context} band="row" />
-          </PanelSection>
-        </>
+        <TableBandSections context={{ path, controller, capabilities, floor, fontFamilies }} />
       ) : null}
       <TableConditionsSection {...props} />
       <PanelSection
@@ -158,6 +120,13 @@ export function TableDecorationSections(props: ItemPanelProps) {
       >
         <StyleNamesPicker controller={controller} path={path} styleNames={view.styleNames} />
       </PanelSection>
-    </>
+      <SchemaDisclosure
+        fields={rest}
+        values={values}
+        context={context}
+        onEdit={onEdit}
+        fallbackFocus={heading(-1)}
+      />
+    </div>
   );
 }

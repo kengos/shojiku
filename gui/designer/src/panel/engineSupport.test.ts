@@ -6,13 +6,13 @@
 import type { StyleSurface } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { known } from '../testkit/styleKeyNames';
+import { TYPESETTING_KEYS, typesettingKeys, typesettingOptions } from '../testkit/typesetting';
 import { NO_MARKS } from '../text/spanRuns';
 import { borderStyleChoices } from './borderStyleChoices';
 import { offeredValues } from './engineSupport';
 import { styleFields } from './schema/styleFields';
 import { combineOffered, plainRun, spansAuthorable } from './spanConversion';
 import { opacityDecorationOnly, paddingOffered } from './styleSurfaces';
-import { TYPESETTING_KEYS, typesettingKeys, typesettingOptions } from './typesettingModel';
 import { baselineOffered, combinedDecorationOffered, fitChoices } from './valueChoices';
 
 type Capabilities = readonly string[] | undefined;
@@ -101,7 +101,7 @@ function offeredWithSpans(vertical: boolean, capabilities: Capabilities) {
  * and padding fields, and whether opacity fades the fill and border alone. */
 function offered(type: string, vertical: boolean, capabilities: Capabilities) {
   return [
-    ...typesettingKeys({ type, hasSpans: false, vertical }, capabilities),
+    ...typesettingKeys({ kind: 'itemStyle', type }, capabilities),
     ...rowsAt({ kind: 'itemStyle', type }, vertical, capabilities).filter(
       (key) => key === 'opacity',
     ),
@@ -492,31 +492,25 @@ describe('the values of a choice', () => {
   ]);
 
   it.each([
-    ['text', 'all'],
-    ['rect', 'all'],
-    ['line', 'all'],
-    ['table', 'all'],
-    ['page_number', 'all'],
-    ['image', 'all'],
-    ['container', 'all'],
-    ['repeat', 'all'],
-    ['repeat_flow', 'all'],
-    ['qr_code', 'all'],
-    ['list', 'all'],
-    ['page_break', 'all'],
-    ['char_grid', undefined],
-    ['ellipse', 'all'],
-    ['checkbox', 'all'],
-    ['no_such_type', 'all'],
-    ['constructor', 'all'],
-  ])('lists every typesetting value for %s, a char_grid but for `all`', (type, last) => {
-    expect(TYPESETTING_KEYS.map((key) => typesettingOptions(key, undefined, type))).toEqual([
-      ['horizontal_tb', 'vertical_rl'],
-      ['mixed', 'upright'],
-      ['none', 'digits2', 'digits3', 'digits4', ...(last === undefined ? [] : [last])],
-      ['normal', 'strict', 'loose', 'anywhere'],
-      ['space_all', 'normal', 'trim_start'],
-      ['none', 'allow_end', 'force_end'],
-    ]);
+    ['text', 6],
+    ['table', 6],
+    ['page_number', 6],
+    ['container', 6],
+    ['list', 3],
+  ])('lists every typesetting value for %s', (type, taken) => {
+    const surface = { kind: 'itemStyle', type } as const;
+    const lists = typesettingKeys(surface, undefined).map((key) =>
+      typesettingOptions(key, undefined, type),
+    );
+    expect(lists).toEqual(
+      [
+        ['horizontal_tb', 'vertical_rl'],
+        ['mixed', 'upright'],
+        ['none', 'digits2', 'digits3', 'digits4', 'all'],
+        ['normal', 'strict', 'loose', 'anywhere'],
+        ['space_all', 'normal', 'trim_start'],
+        ['none', 'allow_end', 'force_end'],
+      ].slice(0, taken),
+    );
   });
 });

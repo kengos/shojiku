@@ -478,13 +478,13 @@ describe('a closed section of a table', () => {
     expect(document.getElementById(summary)?.textContent).toBe(words);
   });
 
-  it('sums up nothing of the style in an engine without it', () => {
+  it('sums up its own fill alone in an engine that takes no style of it', () => {
     const text = table(', style: { backgroundColor: "#ff0000" }');
     render(<Panel text={text} capabilities={[]} />);
     fireEvent.click(screen.getByRole('tab', { name: 'Style' }));
     press('Table style');
     const heading = screen.getByRole('button', { name: 'Table style' });
     expect(heading.getAttribute('aria-expanded')).toBe('false');
-    expect(heading.textContent).toBe('Table style');
+    expect(heading.textContent).toBe('Table styleBackground #ff0000');
   });
 });

@@ -108,22 +108,17 @@ import {
   rowModeOps,
 } from '../panel/tableSettingsOps';
 import { bandStyleOp } from '../panel/tableStyleOps';
-import { fractionFromPercent, letterSpacingOp, toggledDecoration } from '../panel/textLookOps';
+import { combineWire } from '../panel/textCombine';
+import { fractionFromPercent, toggledDecoration } from '../panel/textLookOps';
 import {
   MARK_PADDING_PRESETS,
   markPaddingOp,
   readTextMark,
   textMarkPresenceOps,
 } from '../panel/textMarkModel';
-import {
-  combineToken,
-  type TypesettingKey,
-  typesettingKeys,
-  typesettingOp,
-  typesettingOptions,
-} from '../panel/typesettingModel';
 import { extendParams } from '../sample/generate';
 import { buildStyleUsage } from '../styles/usage';
+import { type TypesettingKey, typesettingKeys, typesettingOptions } from '../testkit/typesetting';
 import { chipContextFor } from '../text/chipContext';
 import { commitOps } from '../text/declCommit';
 import { planReference } from '../text/declMint';
@@ -4229,6 +4224,13 @@ describe('text and box style edits against the real engine', () => {
     return editor.text();
   }
 
+  const letterSpacing = (path: string, value: number | string): Op => ({
+    op: 'setScalar',
+    path,
+    keys: ['style', 'letterSpacing'],
+    value,
+  });
+
   const textItem = flow([
     '      - type: text',
     '        text: Hello',
@@ -4249,8 +4251,8 @@ describe('text and box style edits against the real engine', () => {
     const width = (box: Awaited<ReturnType<typeof draw>>) =>
       box?.text !== undefined && 'lines' in box.text ? box.text.lines[0]?.width : undefined;
     const before = width(await draw(textItem));
-    for (const value of ['2', '0.2em']) {
-      const after = width(await draw(edit(textItem, () => [letterSpacingOp(P, '', value)])));
+    for (const value of [2, '0.2em']) {
+      const after = width(await draw(edit(textItem, () => [letterSpacing(P, value)])));
       expect((after ?? 0) - (before ?? 0)).toBeGreaterThan(5);
     }
   });
@@ -4395,7 +4397,7 @@ describe('text and box style edits against the real engine', () => {
         ].join('\n'),
         () => [
           plainTextOp('sections.footer.items[0]', ['style', 'verticalAlign'], 'bottom'),
-          letterSpacingOp('sections.footer.items[0]', '', '1'),
+          letterSpacing('sections.footer.items[0]', 1),
           plainTextOp('sections.footer.items[0]', ['style', 'backgroundColor'], '#eeeeee'),
           {
             op: 'setScalar',
@@ -4411,7 +4413,7 @@ describe('text and box style edits against the real engine', () => {
         flow(['      - type: list', '        data: { key: rows }', '        text: "{a}"']),
         () => [
           plainTextOp(P, ['style', 'textDecoration'], 'underline'),
-          letterSpacingOp(P, '', '0.5mm'),
+          letterSpacing(P, '0.5mm'),
           { op: 'setScalar', path: P, keys: ['style', 'borderWidth'], value: 1 },
         ],
       ),
@@ -4419,7 +4421,7 @@ describe('text and box style edits against the real engine', () => {
     await draw(
       edit(flow(['      - type: container', '        box: { h: 20 }', '        items: []']), () => [
         plainTextOp(P, ['style', 'overflow'], 'hidden'),
-        letterSpacingOp(P, '', '1'),
+        letterSpacing(P, 1),
         plainTextOp(P, ['style', 'fontWeight'], 'bold'),
       ]),
     );
@@ -4881,14 +4883,13 @@ describe('the vertical text & line-break section against the real engine', () =>
       boxes: result.inspect.boxes.pages[0],
     };
   };
-  const own = (editor: Editor, path: string, key: TypesettingKey) => {
-    const raw = (editor.read(path) as { style?: Record<string, unknown> }).style?.[key];
-    return key === 'textCombineUpright' ? combineToken(raw) : typeof raw === 'string' ? raw : '';
+  const pick = (editor: Editor, path: string, key: TypesettingKey, option: string) => {
+    const value = combineWire(option) as SnippetValue;
+    expect(editor.apply({ op: 'putValue', path, keys: ['style', key], value }).ok).toBe(true);
   };
   const pickAll = async (editor: Editor, path: string, key: TypesettingKey) => {
     for (const option of typesettingOptions(key, undefined)) {
-      const op = typesettingOp(path, key, own(editor, path, key), option);
-      if (op !== null) expect(editor.apply(op).ok).toBe(true);
+      pick(editor, path, key, option);
       const { codes } = await outcome(editor);
       // Every option the section offers parses and draws without a warning.
       expect(codes, `${path} ${key}: ${option}`).toEqual([]);
@@ -4898,14 +4899,13 @@ describe('the vertical text & line-break section against the real engine', () =>
   it('every key and option the section writes on a text item renders warning-clean', async () => {
     const editor = Editor.create(SOURCE);
     expect((await outcome(editor)).codes).toEqual([]);
-    const subject = { type: 'text', hasSpans: false, vertical: true };
-    for (const key of typesettingKeys(subject, undefined)) {
+    for (const key of typesettingKeys({ kind: 'itemStyle', type: 'text' }, undefined)) {
       await pickAll(editor, TEXT, key);
     }
     // The sweep above ends on vertical writing, so the line-breaking family ran
     // vertical only; run it again on the horizontal text it more often styles.
-    const back = typesettingOp(TEXT, 'writingMode', own(editor, TEXT, 'writingMode'), '');
-    expect(back !== null && editor.apply(back).ok).toBe(true);
+    const keys = ['style', 'writingMode'];
+    expect(editor.apply({ op: 'removeKey', path: TEXT, keys }).ok).toBe(true);
     for (const key of ['lineBreak', 'textSpacingTrim', 'hangingPunctuation'] as const) {
       await pickAll(editor, TEXT, key);
     }
@@ -4920,8 +4920,7 @@ describe('the vertical text & line-break section against the real engine', () =>
       ['sections.body.items[3]', 'container'],
     ];
     for (const [path, type] of paths) {
-      const subject = { type, hasSpans: false, vertical: true };
-      for (const key of typesettingKeys(subject, undefined)) {
+      for (const key of typesettingKeys({ kind: 'itemStyle', type }, undefined)) {
         await pickAll(editor, path, key);
       }
     }
@@ -4934,8 +4933,7 @@ describe('the vertical text & line-break section against the real engine', () =>
       return text === undefined ? 'none' : 'columns' in text ? 'columns' : 'lines';
     };
     expect(await metrics()).toBe('lines');
-    const op = typesettingOp(TEXT, 'writingMode', '', 'vertical_rl');
-    expect(op !== null && editor.apply(op).ok).toBe(true);
+    pick(editor, TEXT, 'writingMode', 'vertical_rl');
     expect(await metrics()).toBe('columns');
   });
 });

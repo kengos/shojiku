@@ -5,7 +5,7 @@
 // template model. Keeping this framework-free makes applicability + op
 // construction exhaustively unit-testable; the component stays thin over it.
 
-import { keyBounds, type Op, type ReadFn } from '@shojiku/designer-core';
+import { itemTakesStyle, keyBounds, type Op, type ReadFn } from '@shojiku/designer-core';
 import { readBorder } from '../panel/borderModel';
 import { readRadius } from '../panel/borderRadius';
 import { type BorderView, hasBorderBox, type RadiusView } from '../panel/borderTypes';
@@ -103,7 +103,8 @@ export interface FormatContext {
   /** Whether the engine supports borders (the control's capability gate). */
   readonly showBorder: boolean;
   readonly border: BorderView;
-  readonly radius: RadiusView;
+  /** None for an item that draws no corner radius: a table. */
+  readonly radius: RadiusView | undefined;
 }
 
 /** Build the toolbar's derived-value context for one selection. Every value is
@@ -131,7 +132,7 @@ export function formatContext(options: {
     // borders; its per-side matrix / line style are gated inside the editor.
     showBorder: hasCapability(capabilities, 'style.border'),
     border: readBorder(read, path),
-    radius: readRadius(read, path),
+    radius: itemTakesStyle(view.type, 'borderRadius') ? readRadius(read, path) : undefined,
   };
 }
 

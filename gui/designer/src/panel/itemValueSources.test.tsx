@@ -270,16 +270,11 @@ describe('a value the field cannot show', () => {
 const RELATIVE = 'Values in percent or em cannot be stepped. Type the value instead.';
 
 describe('a value of the item that ▲▼ cannot step from', () => {
-  it.each([
-    ['0.1em', 1],
-    ['wide', 0],
-  ])('letterSpacing: %s stops the buttons, whatever is under it', (own, tips) => {
-    open(
-      doc(`{ type: table, data: { key: rows }, columns: [], style: { letterSpacing: ${own} } }`),
-    );
+  it('stops the buttons, whatever is under it', () => {
+    open(doc('{ type: table, data: { key: rows }, columns: [], style: { letterSpacing: 0.1em } }'));
     const button = screen.getByRole('button', { name: 'Increase Letter spacing' });
     expect((button as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.queryAllByText(RELATIVE)).toHaveLength(tips);
+    expect(screen.queryAllByText(RELATIVE)).toHaveLength(1);
   });
 });
 

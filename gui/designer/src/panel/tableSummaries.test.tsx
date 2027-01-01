@@ -8,9 +8,12 @@ import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { I18nProvider, useI18n } from '../i18n/context';
 import { readBorder } from './borderModel';
+import { borderEditorKeys } from './borderTypes';
 import { readGroupsView } from './groupModel';
-import { itemTextSummary } from './itemSectionSummaries';
-import { borderSummary, borderWidthRaw } from './tableBorderSummary';
+import { textParts } from './itemSectionSummaries';
+import type { KeyRowList } from './schema/keyRowList';
+import type { SummaryPart } from './summaryPart';
+import { borderParts, borderWidthRaw } from './tableBorderSummary';
 import {
   type ClosedTable,
   closedEmpty,
@@ -164,7 +167,12 @@ describe('content-tab summaries', () => {
 });
 
 describe('decoration-tab summaries', () => {
-  const style = (raw: unknown) => closedStyle(table(raw));
+  const NO_FILL: KeyRowList = {
+    fields: [],
+    values: {},
+    context: { shape: 'Style', unset: 'initial' },
+  };
+  const style = (raw: unknown) => closedStyle(table(raw), NO_FILL);
 
   it('style: the matching preset, or custom', () => {
     expect(style({})).toBe('Plain');
@@ -178,10 +186,17 @@ describe('decoration-tab summaries', () => {
     expect(style({ header: { visuallyHidden: true } })).toBe('Plain · Header row hidden');
   });
 
+  const said = (parts: readonly SummaryPart[]) =>
+    parts
+      .map(({ words }) => words)
+      .filter(Boolean)
+      .join(' · ');
+
+  const PICTURE = borderEditorKeys(undefined);
   function border(table: Record<string, unknown>, styles: Record<string, unknown> = {}) {
     const reads: Record<string, unknown> = { t: table, styles };
     const read = (p: string) => reads[p];
-    return borderSummary(en, readBorder(read, 't'), borderWidthRaw(read, 't'), '', undefined);
+    return said(borderParts(en, readBorder(read, 't'), borderWidthRaw(read, 't'), PICTURE));
   }
 
   it('border: the engine default grid while nothing is authored', () => {
@@ -288,30 +303,20 @@ describe('decoration-tab summaries', () => {
     expect(bandSummary(en, odd, [])).toBe('1em · oblique');
   });
 
-  it('text: the table’s own type face, weight, colour and alignment, or not set', () => {
-    expect(itemTextSummary(en, readBand({}), '', false)).toBe('Not set');
+  it('text: its type face, weight, colour and alignments', () => {
+    const text = (style: object) => said(textParts(en, readBand({ style }), ''));
+    expect(text({})).toBe('');
     expect(
-      itemTextSummary(
-        en,
-        readBand({
-          style: {
-            fontFamily: 'noto-sans',
-            fontSize: '9pt',
-            fontWeight: 'bold',
-            color: '#333333',
-            textAlign: 'right',
-          },
-        }),
-        '',
-        false,
-      ),
-    ).toBe('noto-sans · 9pt · Bold · Text #333333 · Right');
-    const odd = readBand({ style: { fontWeight: '900', textAlign: 'justify' } });
-    expect(itemTextSummary(en, odd, '', false)).toBe('900 · justify');
-    // The vertical alignment joins only where the engine honours it.
-    const valigned = readBand({ style: { textAlign: 'right', verticalAlign: 'bottom' } });
-    expect(itemTextSummary(en, valigned, '', true)).toBe('Right · Bottom');
-    expect(itemTextSummary(en, valigned, '', false)).toBe('Right');
+      text({
+        fontFamily: 'noto-sans',
+        fontSize: '9pt',
+        fontWeight: 'bold',
+        color: '#333333',
+        textAlign: 'right',
+        verticalAlign: 'bottom',
+      }),
+    ).toBe('noto-sans · 9pt · Bold · Text #333333 · Right · Bottom');
+    expect(text({ fontWeight: '900', textAlign: 'justify' })).toBe('900 · justify');
   });
 
   it('conditions: none, or the rule count', () => {
