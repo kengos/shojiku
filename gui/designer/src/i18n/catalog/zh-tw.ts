@@ -1141,7 +1141,7 @@ export const zhTw: LanguageCatalog = {
     'panel.itemSection.opacity.help':
       '100% 為完全不透明，0% 為不可見。作用於該項目自身繪製的內容。',
     'panel.itemSection.opacity.decorationHelp':
-      '100% 為完全不透明，0% 為不可見。只作用於該項目本身的填色與框線，不影響其中的內容。',
+      '100% 為完全不透明，0% 為不可見。只作用於填色與框線，不影響其中的內容。',
     'panel.box.x': 'X',
     'panel.box.y': 'Y',
     'panel.box.w': '寬',

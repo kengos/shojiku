@@ -271,7 +271,7 @@ describe('a container', () => {
     ['Text', /Items placed inside it use these settings/],
     ['Vertical text & line breaks', /apply to the text inside this container/],
     ['Overflow', /items that stick out of the container/],
-    ['Opacity', /only to this item's own fill and border/],
+    ['Opacity', /only to the fill and the border/],
   ])('explains %s', (section, words) => {
     open(container());
     press(`About ${section}`);
@@ -434,7 +434,7 @@ describe.each(FRAMES)('%s', (_, item, path) => {
     draw();
     press('More settings');
     press('About Opacity');
-    expect(screen.getByText(/only to this item's own fill and border/)).toBeTruthy();
+    expect(screen.getByText(/only to the fill and the border/)).toBeTruthy();
     press('Rounded corners');
     expect(screen.getByText(/Rounds the corners/)).toBeTruthy();
   });

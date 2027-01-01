@@ -241,7 +241,7 @@ describe('the opacity section', () => {
   it('says that a QR code stays opaque', () => {
     open(source('qr_code'));
     press('About Opacity');
-    expect(screen.getByText(/only to this item's own fill and border/)).toBeTruthy();
+    expect(screen.getByText(/only to the fill and the border/)).toBeTruthy();
   });
 
   it('writes the percentage as a fraction, and says that all of an image fades', () => {

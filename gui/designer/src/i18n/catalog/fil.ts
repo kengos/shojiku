@@ -1023,7 +1023,7 @@ export const fil: LanguageCatalog = {
     'panel.itemSection.opacity.help':
       '100% ay buo ang opacity, 0% ay hindi nakikita. Para sa iginuguhit mismo ng item na ito.',
     'panel.itemSection.opacity.decorationHelp':
-      '100% ay buo ang opacity, 0% ay hindi nakikita. Sa sariling fill at border lang ng item na ito — hindi sa laman nito.',
+      '100% ay buo ang opacity, 0% ay hindi nakikita. Para sa fill at border lang — hindi sa laman.',
     'panel.box.x': 'X',
     'panel.box.y': 'Y',
     'panel.box.w': 'Lapad',

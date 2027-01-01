@@ -211,7 +211,7 @@ describe('which sections a type gets', () => {
     // fill-and-border-only one a QR code and a container carry.
     fireEvent.click(screen.getByRole('button', { name: 'About Opacity' }));
     expect(screen.getByText(/Applies to what this item draws itself/)).not.toBeNull();
-    expect(screen.queryByText(/only to this item's own fill and border/)).toBeNull();
+    expect(screen.queryByText(/only to the fill and the border/)).toBeNull();
   });
 
   it('withholds a line’s opacity against an engine without it', () => {
@@ -229,7 +229,7 @@ describe('which sections a type gets', () => {
   it('says a QR code’s opacity reaches its fill and border only', () => {
     open(doc('{ type: qr_code, text: q }'));
     fireEvent.click(screen.getByRole('button', { name: 'About Opacity' }));
-    expect(screen.getByText(/only to this item's own fill and border/)).not.toBeNull();
+    expect(screen.getByText(/only to the fill and the border/)).not.toBeNull();
   });
 
   it('withholds every gated control against an engine that lacks it', () => {

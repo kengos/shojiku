@@ -233,7 +233,8 @@ describe.each(PLACES)('the style of %s', (place) => {
     const root = open(place, 'opacity: 0.5');
     press('About Opacity', root);
     // That of the header row is of its text too.
-    const faded = place === 'header' ? 'to what this item draws' : "only to this item's own fill";
+    const faded =
+      place === 'header' ? 'to what this item draws' : 'only to the fill and the border';
     expect(screen.getByText(new RegExp(`Applies ${faded}`))).not.toBeNull();
     press('Clear Opacity', root);
     expect(root.contains(document.activeElement)).toBe(true);

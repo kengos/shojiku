@@ -1229,7 +1229,7 @@ export const en: LanguageCatalog = {
     'panel.itemSection.opacity.help':
       '100% is fully opaque, 0% invisible. Applies to what this item draws itself.',
     'panel.itemSection.opacity.decorationHelp':
-      "100% is fully opaque, 0% invisible. Applies only to this item's own fill and border — not to what it contains or draws inside.",
+      '100% is fully opaque, 0% invisible. Applies only to the fill and the border, not to what is inside.',
     'panel.box.x': 'X',
     'panel.box.y': 'Y',
     'panel.box.w': 'Width',

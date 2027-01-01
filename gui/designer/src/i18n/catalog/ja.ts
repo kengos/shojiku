@@ -1247,7 +1247,7 @@ export const ja: LanguageCatalog = {
     'panel.itemSection.opacity.help':
       '100% で不透明、0% で見えなくなります。この項目自身が描くものに効きます。',
     'panel.itemSection.opacity.decorationHelp':
-      '100% で不透明、0% で見えなくなります。この項目自身の塗りと枠線だけに効き、中身には効きません。',
+      '100% で不透明、0% で見えなくなります。塗りと枠線だけに効き、中身には効きません。',
     'panel.box.x': 'X',
     'panel.box.y': 'Y',
     'panel.box.w': '幅',
