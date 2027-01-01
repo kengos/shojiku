@@ -8,7 +8,7 @@ import { useI18n } from '../i18n/context';
 import { AdvancedStyles, namesAt } from './AdvancedStyles';
 import { HiddenHeaderNote } from './HiddenHeaderNote';
 import type { FallbackFocus } from './schema/rowFocus';
-import { takesStyle } from './schema/styleRows';
+import { takesStyle } from './schema/styleRowList';
 import { TablePartFields } from './TablePartFields';
 import type { TableStyleContext } from './TableStyleSection';
 import { readTableStyle } from './tableStyleModel';

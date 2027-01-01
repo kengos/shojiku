@@ -1,23 +1,18 @@
-// What the rows of one place's style are drawn from: the keys that get one, the
-// values written there, and what the place's cascade says about a key without
-// one. A host lays the rows out and applies their edits (`styleEdit`).
+// The rows (`StyleRowList`) of a style of one item: it reads the style where the item
+// holds it, and says of a key without a value what the place's cascade says. A host
+// lays the rows out and applies their edits (`styleEdit`).
 
-import { keyNeeds, type StyleSurface, surfaceShape } from '@shojiku/designer-core';
 import { type CascadeContext, cascadeFor } from '../../toolbar/cascade';
 import { effectiveValueIn } from '../../toolbar/effective';
 import { record } from '../../wire/record';
 import { charGridVertical } from '../charGridText';
-import { supports } from '../engineSupport';
 import type { ItemPanelProps } from '../itemPanelProps';
 import { applyPanelOp } from '../model';
 import { verticalIn } from '../styleCondition';
 import { type Translate, verticalOptionLabel } from '../styleLabels';
-import { type FieldEdit, type FieldValues, fieldEditOp } from './fieldEdit';
-import type { OfferedField } from './fieldOffer';
-import { emptyWord, helpOf } from './keyWords';
-import { styleFields } from './styleFields';
+import { type FieldEdit, fieldEditOp } from './fieldEdit';
+import { type StyleRowList, styleRowList } from './styleRowList';
 import { type StylePart, styleBase, styleTarget } from './styleTarget';
-import type { SchemaContext } from './widgetTypes';
 
 /** What the rows of a style are made from: the node, and the host it is edited in. */
 export type StyleRowsProps = Pick<
@@ -25,14 +20,10 @@ export type StyleRowsProps = Pick<
   'controller' | 'path' | 'floor' | 'capabilities' | 'onNavigateDefaults' | 'fontFamilies'
 >;
 
-export interface StyleRows {
-  readonly surface: StyleSurface;
+export interface StyleRows extends StyleRowList {
   /** The keys under the node's path that hold the style, which an edit writes to. */
   readonly base: readonly string[];
   readonly cascade: CascadeContext;
-  readonly fields: readonly OfferedField[];
-  readonly values: FieldValues;
-  readonly context: SchemaContext;
 }
 
 export interface StyleRowsPlace {
@@ -43,36 +34,11 @@ export interface StyleRowsPlace {
   readonly special?: readonly string[];
 }
 
-/** The capabilities an engine must have to take a style at `surface` at all, which each
- * of its keys needs too. Empty for a place as old as the styles. */
-function placeNeeds(surface: StyleSurface): readonly string[] {
-  switch (surface.kind) {
-    case 'itemStyle':
-      return keyNeeds(`Item.${surface.type}`, 'style');
-    case 'markStyle':
-      return keyNeeds('TextMark', 'style');
-    // The styles of a table's rows came to the engine with the table's own.
-    case 'tableStyle':
-      return placeNeeds({ kind: 'itemStyle', type: 'table' });
-    default:
-      return [];
-  }
-}
-
 /** Writes an edit of a row of `rows`, a style of the node at `path`. */
 export const styleEdit =
   ({ controller, path }: Pick<StyleRowsProps, 'controller' | 'path'>, { base }: StyleRows) =>
   (edit: FieldEdit) =>
     applyPanelOp(controller, fieldEditOp(path, base, edit));
-
-/** Whether the engine takes a style at `surface` at all: where it does not, nothing
- * there offers to write one. */
-export function takesStyle(
-  surface: StyleSurface,
-  capabilities: readonly string[] | undefined,
-): boolean {
-  return supports(capabilities, placeNeeds(surface));
-}
 
 /** The rows of a style of the item at `path`. */
 export function styleRows(
@@ -88,31 +54,24 @@ export function styleRows(
   // no key of a style.
   const paper = surface.kind === 'itemStyle' && surface.type === 'char_grid';
   const vertical = paper ? charGridVertical(controller.read, path) : verticalIn(cascade);
-  const shape = surfaceShape(surface);
-  const values = record(cascade.own.style) ?? {};
-  return {
+  const rows = styleRowList(t, {
     surface,
+    own: record(cascade.own.style) ?? {},
+    capabilities,
+    vertical,
+    special,
+    unset: {
+      effective: (key) => effectiveValueIn(cascade, key),
+      onSource: props.onNavigateDefaults,
+    },
+    fontFamilies: props.fontFamilies,
+  });
+  return {
+    ...rows,
     base: styleBase(part),
     cascade,
-    fields: styleFields({
-      surface,
-      own: values,
-      capabilities,
-      vertical,
-      special,
-      needs: placeNeeds(surface),
-    }),
-    values,
     context: {
-      shape,
-      unset: {
-        effective: (key) => effectiveValueIn(cascade, key),
-        onSource: props.onNavigateDefaults,
-      },
-      capabilities,
-      refs: { font: props.fontFamilies },
-      help: (key) => helpOf(t, shape, key),
-      emptyWord: (key) => emptyWord(t, shape, key),
+      ...rows.context,
       wording: paper && vertical ? verticalOptionLabel : undefined,
     },
   };

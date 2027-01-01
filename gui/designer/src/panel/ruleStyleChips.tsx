@@ -12,7 +12,8 @@ import { useI18n } from '../i18n/context';
 import { chipPaint, isHexColor } from '../ui/chipContrast';
 import { saidParts } from './closedSummary';
 import { fieldLabel } from './schema/fieldLabel';
-import { type StyleRows, takesStyle } from './schema/styleRows';
+import { takesStyle } from './schema/styleRowList';
+import type { StyleRows } from './schema/styleRows';
 import { wholeStyleParts } from './styleSectionSummary';
 
 /** The keys whose chip is a dot of the colour after the key's label: a code means
